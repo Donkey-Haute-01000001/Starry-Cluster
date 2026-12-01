@@ -230,16 +230,30 @@ func _ahead_step(delta: float) -> void:
 				_phase = "after"
 				_t = 0.0
 				return
-			# Close in on them and one turns to warn you off. It's enough.
+			# Head in, or land a hit, and Alejandra warns you off.
+			var dealt := 0.0
+			for r in _raiders:
+				if is_instance_valid(r):
+					dealt += r.player_damage
+			if dealt > 0.0 or p.global_position.distance_to(_rig.global_position) < 1800.0:
+				_coach_2(true)
+			# Hurt them enough and the whole crew breaks off: Hollis keeps his water.
+			if dealt >= DRIVE_OFF_DAMAGE:
+				_drive_off()
+				return
+			# Close in on them and one turns on you.
 			for r in _raiders:
 				if is_instance_valid(r) and r.alive and r.controller is AIController:
 					var c: AIController = r.controller
 					var to_p: float = r.global_position.distance_to(p.global_position)
 					if r == _raiders[0] and to_p < 900.0:
 						c.target = p
-						_coach_2(true)
 					elif c.target == p and to_p > 1400.0:
 						c.target = _rig
+			# Don't let it drag: if he's still running after ~25 s, they've caught him.
+			if _t > 25.0 and not _rig.disabled:
+				_rig.hull_floor = maxf(_rig.hull_floor, 0.1)  # caught, not killed
+				_rig.take_damage(_rig.shields + _rig.hull_hp, _rig.global_position)
 			if _rig.disabled:
 				_coach_2(false)
 				_phase = "strip"
@@ -253,9 +267,9 @@ func _ahead_step(delta: float) -> void:
 						r.controller = hold
 		"strip":
 			# Stripping the hold. The tanks come off one by one.
-			if rig_ok and int(_t * 2.0) != int((_t - delta) * 2.0) and _t < 9.0:
+			if rig_ok and int(_t * 2.0) != int((_t - delta) * 2.0) and _t < 5.0:
 				main.spawn_sparks(_rig.global_position + Vector2(randf_range(-30, 30), randf_range(-30, 30)), Color(0.9, 0.8, 0.5), 6)
-			if _t > 9.0:
+			if _t > 5.0:
 				for r in _raiders:
 					if is_instance_valid(r) and r.alive:
 						r.controller = Traffic.Leaving.new(r, main)
@@ -265,7 +279,7 @@ func _ahead_step(delta: float) -> void:
 				_phase = "after"
 				_t = 0.0
 		"after":
-			if _t > 3.0 and not Career.flags.has("ahead_robbed_line"):
+			if _t > 1.0 and not Career.flags.has("ahead_robbed_line") and not Career.flags.has("ahead_saved"):
 				Career.flags["ahead_robbed_line"] = true
 				Career.flags["ahead_robbed"] = true
 				Career.say(Data.ahead["victim"].split(" ")[0], Data.ahead["robbed"])
@@ -273,15 +287,20 @@ func _ahead_step(delta: float) -> void:
 				_end_ahead()
 
 
+## Damage you have to land on the raiders before they give up on Hollis.
+const DRIVE_OFF_DAMAGE := 320.0
+
+
 func _raid_rig() -> void:
 	_phase = "raid"
 	_t = 0.0
+	_rig.hull_floor = 0.1  # Hollis gets robbed, never killed
 	var side := 1.0 if randf() < 0.5 else -1.0
-	var from: Vector2 = _rig.global_position + (_rig.velocity.normalized() if _rig.velocity.length() > 10.0 else Vector2.RIGHT).rotated(side * 1.2) * 1400.0
+	var from: Vector2 = _rig.global_position + (_rig.velocity.normalized() if _rig.velocity.length() > 10.0 else Vector2.RIGHT).rotated(side * 1.2) * 700.0
 	for k in 3:
 		var r: Ship = main.spawn_ship("backed_raider", 1, from + Vector2(randf_range(-150, 150), randf_range(-150, 150)), (from - _rig.global_position).angle() + PI)
-		# Better guns than a freighter's, and paid not to quit.
-		r.hull_floor = 0.4
+		# Better guns than a freighter's. They won't die here: hurt one and the crew breaks off.
+		r.hull_floor = 0.3
 		r.controller = AIController.new(r, main)
 		r.controller.target = _rig
 		r.info = {"group": "raider", "owner": "Pirate", "job": "hunting"}
@@ -295,6 +314,20 @@ func _raid_rig() -> void:
 	Career.call_in("MAYDAY", Data.ahead["victim_rig"], Data.hails["mayday"] % [Data.ahead["victim_rig"], "the Greenhouse lane"], _rig)
 	main.hud.force_talk = true
 	Career.say(Data.ahead["owner"], Data.ahead["coach_1"])
+
+
+## You hurt them enough: all three break off and Hollis keeps his water.
+func _drive_off() -> void:
+	Career.flags["ahead_coach_2"] = true  # no "back off" once they're already running
+	Career.flags["ahead_went_in"] = true
+	Career.flags["ahead_saved"] = true
+	for r in _raiders:
+		if is_instance_valid(r) and r.alive:
+			r.controller = Traffic.Leaving.new(r, main)
+	main.show_message("They're breaking off. Hollis' Girl keeps her water.", 3.5)
+	Career.say(Data.ahead["victim"].split(" ")[0], Data.lanes["saved"])
+	_phase = "after"
+	_t = 0.0
 
 
 ## Alejandra's second beat: a warning if you moved in, a quiet word if you watched.

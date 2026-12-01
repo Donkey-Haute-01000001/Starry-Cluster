@@ -1197,8 +1197,8 @@ func _run_merchant_test() -> void:
 		if a.begins_with("--look="):
 			await _wait(0.3)
 			for what in a.substr(7).split(","):
-				if what == "ahead":
-					# The rig ahead in Tiberine: Alejandra's hello, then the raid on Hollis.
+				if what == "ahead_saved":
+					# The rig ahead, won: Alejandra's hello, the raid, then you drive them off.
 					if station_ui.visible:
 						undock()
 					clear_system()
@@ -1209,8 +1209,18 @@ func _run_merchant_test() -> void:
 					_shot("look_ahead_hello")
 					hud.advance_comms()
 					hud.advance_comms()
+					if story._phase == "lane":
+						story._raid_rig()
 					await _wait(6.0)
 					_shot("look_ahead_raid")
+					# Winnable: hurt one raider past half and the crew breaks off.
+					if not story._raiders.is_empty():
+						var r: Ship = story._raiders[0]
+						print("[ahead] after 6s: rig disabled=%s hull=%.0f%%" % [story._rig.disabled, 100.0 * story._rig.hull_hp / story._rig.max_hull])
+						r.player_damage = 400.0
+						await _wait(1.0)
+						print("[ahead] saved=%s went_in=%s phase=%s" % [Career.flags.get("ahead_saved", false), Career.flags.get("ahead_went_in", false), story._phase])
+						_shot("look_ahead_saved")
 				elif what == "crossroads":
 					if station_ui.visible:
 						undock()
