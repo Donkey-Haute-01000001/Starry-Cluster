@@ -531,7 +531,7 @@ var starts := [
 		"beats": [
 			"Seven years loading freighters.\nSeven years planning routes.\nSeven years eating shit from [gold][shake][shine]greedy bosses[/shine][/shake][/gold].",
 			"Every time they made a hundred credits,\nthey tossed you one.\nAnd insisted you thank them.",
-			"You smiled in their faces.\nBehind their backs, you plotted.\n[slow]No. You designed.[/slow]",
+			"You smiled in their faces.\nBehind their backs, you plotted.\n[slow]No.[/slow] You [gold][wave][shine]designed[/shine][/wave][/gold].",
 			"Seven years, and you bought your way out.\nThe Charter Company financed your first freighter.",
 			"It isn't freedom yet.\nJust a new master who [green]bills weekly[/green].",
 			"[slow]What will your company look like?[/slow]"
