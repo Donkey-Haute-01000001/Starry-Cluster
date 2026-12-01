@@ -9,6 +9,7 @@ var main: Node
 var show_help := false
 var _dialogue_paused := false  ## a story line has stopped the game until you move it on
 var reply_box: Control = null   ## reply buttons; they sit inside the dialogue window
+var _panel_a := 0.0             ## ship panel: 0 tucked away (calm flight), 1 up (combat / just hit)
 var force_talk := false        ## the briefing may speak mid-fight (otherwise the radio waits)
 ## Charter briefing (docs/design/briefing.md): HUD parts stay hidden until
 ## Charlie names them, then pulse once so you see what she means.
@@ -545,7 +546,15 @@ func _draw() -> void:
 	var p: Ship = main.player
 	var base := Vector2(vp.x * 0.5 - 180, vp.y - 80)
 	if p and is_instance_valid(p) and p.alive and shown("ship"):
-		base = Vector2(vp.x * 0.5 - 220, vp.y - 108)
+		# Out of a fight the panel tucks away; a fight, a hit or a dry reserve brings it back.
+		var want: bool = not main.merchant or main.in_combat or p.since_hit < 5.0 \
+			or (main.edge and (main.edge.outside or main.edge.reserve < 1.0))
+		_panel_a = move_toward(_panel_a, 1.0 if want else 0.0, get_process_delta_time() * (4.0 if want else 1.5))
+	else:
+		_panel_a = 0.0
+	if p and is_instance_valid(p) and p.alive and shown("ship") and _panel_a > 0.0:
+		var ease := 1.0 - pow(1.0 - _panel_a, 3.0)
+		base = Vector2(vp.x * 0.5 - 220, vp.y - 108 + (1.0 - ease) * 150.0)
 		UIStyle.draw_glass(self, Rect2(base, Vector2(440, 92)))
 		# The rig's own plate: registration stencilled, speed on an amber readout.
 		var reg: String = (str(Career.pilot.get("rig", "")).to_upper() if str(Career.pilot.get("rig", "")) != "" else "CC-40817-M") if main.merchant else "FLAGSHIP"
@@ -1359,4 +1368,9 @@ func _draw_plate(sys: Dictionary) -> void:
 	_text(Vector2(32, 112), "%s cr" % Career.fmt(Career.credits), 15, UIStyle.TEXT, false, true)
 	_text(Vector2(140, 112), "Hold %d/%d t" % [Career.cargo_used(), Career.cargo_capacity], 15, UIStyle.TEXT)
 	_text(Vector2(262, 112), loan, 15, UIStyle.RED if Career.loan_balance > 0 else UIStyle.GREEN)
+	# Speed lives here while the ship panel is tucked away.
+	if _panel_a < 0.5 and is_instance_valid(main.player):
+		var spd := "%03d m/s" % int(main.player.velocity.length())
+		var sw := Data.font_type_bold.get_string_size(spd, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x
+		draw_string(Data.font_type_bold, Vector2(plate.end.x - 16 - sw, 78), spd, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(1.0, 0.6, 0.2, 1.0 - _panel_a * 2.0))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
