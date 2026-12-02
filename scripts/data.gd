@@ -417,7 +417,7 @@ var stations := {
 	"greenhouse": {"art": "loop", "art_size": 260.0, "name": "Corvin Agricultural Ring", "nick": "the Greenhouse", "system": "tiberine", "pos": Vector2(950, -650),
 		"makes": ["rations", "medicine"], "wants": ["water", "parts", "electronics"],
 		"desc": "Domed farm ring above the dry world. Humid, green, and always short of water and pump seals."},
-	"four": {"art": "depot", "art_size": 220.0, "name": "Ore Platform Four", "nick": "Four", "system": "marcellus", "pos": Vector2(1500, -900),
+	"four": {"art": "depot", "art_size": 220.0, "name": "Ore Platform Four", "nick": "the Dust", "system": "marcellus", "pos": Vector2(1500, -900),
 		"makes": ["ore"], "wants": ["rations", "water", "parts"],
 		"desc": "Mining hub and the navy's patrol base in the belt. Everything is coated in grey dust."},
 	"saltgate": {"art": "rim", "art_size": 220.0, "name": "Sal Gatum Transit Depot", "nick": "Saltgate", "system": "marcellus", "pos": Vector2(-1500, 950),
@@ -492,7 +492,7 @@ var traffic_owner := {"charter": "Charter lien rig", "charter_hauler": "Charter 
 var hails := {
 	"charter": ["Can't talk, captain. Clock's running and so's the interest.", "If you're Charter collections, I already paid. Check again.", "Three more weeks and she's mine. Three more weeks.", "Watch the belt. Lost a cousin out there."],
 	"charter_hauler": ["Company vessel. Keep clear of the lane.", "This channel is for Charter business."],
-	"ore_barge": ["Four to Saltgate, Saltgate to Four. Pays the same either way.", "Rock in, rock out. Wake me at shift change."],
+	"ore_barge": ["The Dust to Saltgate, Saltgate to the Dust. Pays the same either way.", "Rock in, rock out. Wake me at shift change."],
 	"navy": ["Federation Navy. Keep your transponder on and your guns cold.", "Patrol's stretched thin, captain. Don't make me come back here.", "Most of the fleet's at the Wall. The rest of us are this."],
 	"league": ["The League thanks you for your interest. Gatehouse is as far as they let us.", "Everything has a price, captain. Even the hail."],
 	"dynasty": ["Peace on your road, captain.", "We are only traders. Please tell your customs officers."],
@@ -653,8 +653,8 @@ var forks := {
 	# Navy or Tallyman.
 	"navy_offer": "Captain! Sorry, that was loud. I've been practicing this. ...The Navy gave us one cutter for the whole belt, so I'm asking for help. If you sign, you fly with us when we need you. You'd get a wingman, and papers that get you through the Wall. And your rig stays yours. I made sure of that.",
 	"navy_signed": "Thank you. Really. Mbeki will fly with you. Please bring him back, his mother writes me every week. Long letters.",
-	"navy_after_tally": "The Ledger Line went missing out of Four. People say you were there. ...I don't want to believe it. I had your papers ready, captain. I can't sign them now. I'm sorry.",
-	"tally_offer": "Sit down. ...Missed one, didn't you. I can tell. I missed two, back when I hauled for them. [slow]They took her on the third.[/slow] There's a Charter hauler leaving Four. Knock her engines out, my people take her, her crew walks home. ...There's other ways off the Charter's books, you know. Not all of them are on paper.",
+	"navy_after_tally": "The Ledger Line went missing out of the Dust. People say you were there. ...I don't want to believe it. I had your papers ready, captain. I can't sign them now. I'm sorry.",
+	"tally_offer": "Sit down. ...Missed one, didn't you. I can tell. I missed two, back when I hauled for them. [slow]They took her on the third.[/slow] There's a Charter hauler leaving the Dust. Knock her engines out, my people take her, her crew walks home. ...There's other ways off the Charter's books, you know. Not all of them are on paper.",
 	"tally_done": "There she goes. Charter's poorer by one hauler and nobody bled. You're on the good list now, captain. Notch'll fly with you.",
 	"tally_hauler": "CCS Ledger Line",
 	"tally_hauler_hail": "Unidentified rig, you are interfering with Charter property. Break off.",
@@ -735,9 +735,9 @@ var friend_memories := {
 	"drip": {"memory": "the winter we kept your old rig running at the Drip", "trait": "Steady",
 		"trait_desc": "Holds up under fire: his shields recover faster.",
 		"line": "Still warmer than that winter at the Drip."},
-	"four": {"memory": "that bar fight on Four", "trait": "Brawler",
+	"four": {"memory": "that bar fight on the Dust", "trait": "Brawler",
 		"trait_desc": "Tough as old boots: a sturdier hull. (Boarding bonus once boarding is in.)",
-		"line": "Just like Four. You take the big one."},
+		"line": "Just like the Dust. You take the big one."},
 	"lost": {"memory": "the night that crate \"fell off\" at Amber's", "trait": "Light fingers",
 		"trait_desc": "Knows the back doors: 10% better prices at Amber's.",
 		"line": "Remember that crate? Nobody ever found it."},
@@ -752,7 +752,7 @@ var friend_backgrounds := {
 		"typed": "Flew survey skiffs out to the dead rifts. Will not stop talking about what's past them.",
 		"note": "made me watch the gate\nall night. worth it."},
 	"navy_gunner": {"title": "Ex-navy gunner", "role": "gunner", "memory": "four",
-		"typed": "Washed out of the navy. Cleared a bar on Four with the applicant.",
+		"typed": "Washed out of the navy. Cleared a bar on the Dust with the applicant.",
 		"note": "he started it. I finished it."},
 	"yard_mechanic": {"title": "Yard mechanic", "role": "engineer", "memory": "drip",
 		"typed": "Kept the applicant's last rig alive one winter at the Drip, on parts and spite.",
@@ -831,7 +831,7 @@ var tally := {
 ## Lt. Franz Kessler (script doc: Franz).
 var franz := {
 	"arrival": "Federation Navy, Marcellus patrol. Captain, you hurt? ...The Tallyman. Again. That's the fourth Charter rig this month. He takes the rig, lets the crew walk, and paints another mark on his hull. But he left you alone. Huh.",
-	"intro": "Lieutenant Franz Kessler. If you're hauling through the belt, you'll want friends out here. I post bounties at Four. Pays better than water.",
+	"intro": "Lieutenant Franz Kessler. If you're hauling through the belt, you'll want friends out here. I post bounties at the Dust. Pays better than water.",
 	"patched": "Engines are back. My crew can't fix the paint job. Finish your run, captain. We'll keep the belt quiet for an hour.",
 	"at_four": "Five now. Another Charter rig this morning. He never takes the cargo. He just counts.",
 	"pitch": "We're stretched thin, and honest pilots are rare out here. If you ever get tired of hauling for the Charter, the navy's hiring.",
@@ -840,7 +840,7 @@ var franz := {
 	"paid_alive": "Prize crew brought the Red Stork in an hour ago. Clean work, captain. Alive rate, plus your share of her hold.",
 }
 
-## Kessler's board at Four. "alive" waits for boarding.
+## Kessler's board at the Dust. "alive" waits for boarding.
 var bounty := {
 	"id": "mud_lark", "hull": "mud_lark", "station": "ambers",
 	"title": "BOUNTY: pirate skiff Red Stork",
@@ -864,7 +864,7 @@ var board_plans := [
 ## Marines on comms during a boarding.
 var marine_lines := {
 	"ready": "Alongside. Pick a plan, captain.",
-	"taken": "Ship's ours! Prize crew's taking her to Four.",
+	"taken": "Ship's ours! Prize crew's taking her to the Dust.",
 	"repelled": "They're dug in! Falling back, lost %d.",
 	"none": "No marines left. Finish her for the dead bounty.",
 }
@@ -946,7 +946,7 @@ var neon := {
 		"Mersham Ali", "Mersham", "Lt. Franz Kessler", "Franz Kessler", "Lt. Kessler", "Kessler", "Franz",
 		"Alejandra Vargas", "Alejandra", "Hollis Gray", "Hollis", "Jack Tallyn", "Tallyman", "Tally", "Qasim", "Petty Officer Mbeki", "Mbeki",
 		"Notch", "Trojan", "Uncle Reeves", "Reeves", "Ines Kovac", "R. Pruitt", "Pruitt"],
-	"places": ["Hesper March", "the Long Haul", "the Crossroads", "the Wall", "Saltgate", "Amber's", "Four",
+	"places": ["Hesper March", "the Long Haul", "the Crossroads", "the Wall", "Saltgate", "Amber's", "the Dust",
 		"the Drip", "the Bones", "the Counter", "the Grind", "the Gatehouse", "Wreckyard Nine", "Marcellus belt"],
 	"charter": ["Charter Company", "the Charter", "Charter"],
 	"navy": ["Federation Navy", "the Federation", "Federation", "the Navy", "Navy", "FNS Ulysses", "Ulysses"],

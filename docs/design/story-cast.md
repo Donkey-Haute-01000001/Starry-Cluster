@@ -20,7 +20,7 @@ Every start is a debt story with its own main enemy. Tally and Franz are cross-s
 2. Water run, Drip → Greenhouse. Alejandra Vargas (Sweet Margaret) flies with you and coaches; Hollis Gray's rig "Hollis' Girl" is raided ahead
 3. Meet Dez at the Greenhouse
 4. First jump into Marcellus: Tallyman ambush (unwinnable, nobody dies), white flare, hail, he spares you; Franz's patrol arrives
-5. Four: Franz counts Tally's marks, posts the Red Stork bounty (pilot Qasim), lends marines, later the Navy offer (PO Mbeki, FNS Ulysses)
+5. The Dust: Franz counts Tally's marks, posts the Red Stork bounty (pilot Qasim), lends marines, later the Navy offer (PO Mbeki, FNS Ulysses)
 6. Saltgate bar: Fay, Mersham, Alejandra, Hollis
 7. Pay off → papers → customs at the Wall → jump → the Crossroads under the Dynasty fortress → one line → title card
 

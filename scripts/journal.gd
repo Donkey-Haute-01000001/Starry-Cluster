@@ -300,8 +300,8 @@ func _job_entries() -> Array:
 		var killed := _flag("bounty_killed")
 		var paid := _flag("bounty_paid")
 		out.append(["Bounty: the Red Stork", "pirate skiff near Amber's" if not paid else "paid", paid, {
-			"desc": "Lt. Kessler's board at Four: the Red Stork, last seen near Amber's. 3,000 dead, 4,500 alive. He lends you four marines.",
-			"steps": [["Take the bounty at Four", taken], ["Disable or destroy the Red Stork", killed], ["Collect at Four", paid]]}])
+			"desc": "Lt. Kessler's board at the Dust: the Red Stork, last seen near Amber's. 3,000 dead, 4,500 alive. He lends you four marines.",
+			"steps": [["Take the bounty at the Dust", taken], ["Disable or destroy the Red Stork", killed], ["Collect at the Dust", paid]]}])
 	if _flag("bar_pitch"):
 		out.append(["Saltgate bar", "two captains looking for work", Career.crew.size() >= 2, {
 			"desc": "Fay (150 a week) and Mersham (600 a week) pitched you at the Saltgate bar. Weekly contracts.",

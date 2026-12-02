@@ -322,9 +322,6 @@ static func _mark(text: String, kind: Array, phrase: String, k: String, ci: bool
 			continue
 		if end < text.length() and _wordy(text[end]) and not (text[end] == "s" and k == "threats"):
 			continue
-		# "Four of them" isn't the platform.
-		if phrase == "Four" and text.substr(0, at).strip_edges(false, true).right(1) in ["", ".", "?", "!", "\""]:
-			continue
 		_fill(kind, at, end, k)
 
 

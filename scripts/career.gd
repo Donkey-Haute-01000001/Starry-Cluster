@@ -321,7 +321,7 @@ func take_tally_job() -> void:
 	if flags.get("side", "") != "" or flags.get("tally_job", false):
 		return
 	flags["tally_job"] = true
-	set_objective("Knock out the Charter hauler leaving Four. Tally's crew does the rest.", "four")
+	set_objective("Knock out the Charter hauler leaving the Dust. Tally's crew does the rest.", "four")
 	changed.emit()
 
 
@@ -554,7 +554,7 @@ func on_dock(station: String) -> void:
 		flags["bar_pitch"] = true
 		for id in Data.captain_order:
 			say(Data.captains[id]["name"], Data.captains[id]["pitch"])
-	# Kessler at Four: the count, the bounty, and later the pitch.
+	# Kessler at the Dust: the count, the bounty, and later the pitch.
 	if station == "four" and flags.get("franz_met", false):
 		var first: bool = not flags.get("franz_four", false)
 		if first:

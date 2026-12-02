@@ -67,7 +67,7 @@ func _tally_hit_step(delta: float) -> void:
 	if not is_instance_valid(_hauler):
 		if scene != "":
 			return
-		# She pulls out of Four, bound for Aurelia.
+		# She pulls out of the Dust, bound for Aurelia.
 		var four: Vector2 = Data.stations["four"]["pos"]
 		_hauler = main.traffic._spawn("charter_hauler", "charter_hauler", four + Vector2(-260, 160))
 		_hauler.remove_from_group("traffic")
@@ -84,7 +84,7 @@ func _tally_hit_step(delta: float) -> void:
 		_hauler.controller = pilot
 		_hit_t = -1.0
 		_hit_crew.clear()
-		main.show_message("Charter hauler %s leaving Four." % _hauler.display_name, 3.0)
+		main.show_message("Charter hauler %s leaving the Dust." % _hauler.display_name, 3.0)
 		return
 	if _hit_t < 0.0:
 		if _hauler.disabled:
@@ -770,8 +770,8 @@ func _bounty_step() -> void:
 	_bounty_ship.controller = AIController.new(_bounty_ship, main)
 	_bounty_ship.destroyed.connect(func(_s):
 		Career.flags["bounty_killed"] = true
-		Career.set_objective("Collect the Red Stork bounty from Kessler at Four.", "four")
-		main.show_message("Red Stork destroyed. Collect the bounty at Four.", 3.5))
+		Career.set_objective("Collect the Red Stork bounty from Kessler at the Dust.", "four")
+		main.show_message("Red Stork destroyed. Collect the bounty at the Dust.", 3.5))
 	_bounty_ship.disabled_now.connect(func(_s):
 		if Career.flags.get("marines", 0) > 0:
 			main.show_message("Red Stork disabled! Get alongside and press [B] to board.", 4.0)
@@ -837,7 +837,7 @@ func _boarded(won: bool, plan: Dictionary, left: int) -> void:
 	lines.append("BOUNTY (ALIVE)  %s cr" % _num(Data.bounty["pay_alive"]))
 	lines.append("YOUR PRIZE SHARE  +%s cr" % _num(share))
 	boarding.set_loot(lines)
-	Career.set_objective("Collect the Red Stork bounty and prize share from Kessler at Four.", "four")
+	Career.set_objective("Collect the Red Stork bounty and prize share from Kessler at the Dust.", "four")
 	# The navy prize crew patches her up and flies her in.
 	var lark := _bounty_ship
 	get_tree().create_timer(3.0).timeout.connect(func():

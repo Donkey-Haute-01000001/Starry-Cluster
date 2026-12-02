@@ -18,7 +18,7 @@ water, rations, ore, alloy, parts, electronics, medicine, luxuries (+ `sealed` j
 | --- | --- | --- |
 | Aurelia | Safe core | Counter (electronics → luxuries, medicine), Bones (parts → alloy), Drip (water → rations) |
 | Tiberine "the Garden" | Mid | Greenhouse (rations, medicine → water, parts, electronics) |
-| Marcellus | Rough belt, best profit | Four (ore → rations, water, parts), Saltgate (alloy → ore, water, rations, medicine), Amber's (electronics, parts → medicine, luxuries; black market) |
+| Marcellus | Rough belt, best profit | the Dust (ore → rations, water, parts), Saltgate (alloy → ore, water, rations, medicine), Amber's (electronics, parts → medicine, luxuries; black market) |
 | Porta Aquila "the Wall" | Fortress gate | Gatehouse (luxuries, really imports → rations, water, medicine) |
 
 Lanes: Aurelia–Tiberine artery > Aurelia–Marcellus > Tiberine–Porta Aquila > Marcellus–Porta Aquila. Miners never leave Marcellus.
@@ -31,7 +31,7 @@ Lanes: Aurelia–Tiberine artery > Aurelia–Marcellus > Tiberine–Porta Aquila
 
 ## Traffic
 
-Most haulers are liened owner-operators in Charter amber; big Charter haulers only on the artery. Navy faces the Wall; Marcellus gets one cutter out of Four. Pirates: petty belt raiders + Tally's crew (Charter only) + Dynasty-sponsored raiders paid at Amber's.
+Most haulers are liened owner-operators in Charter amber; big Charter haulers only on the artery. Navy faces the Wall; Marcellus gets one cutter out of the Dust. Pirates: petty belt raiders + Tally's crew (Charter only) + Dynasty-sponsored raiders paid at Amber's.
 
 ## Later
 

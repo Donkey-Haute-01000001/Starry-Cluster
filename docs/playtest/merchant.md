@@ -10,7 +10,7 @@ Play fresh: New Career, Merchant. Don't skip ahead.
 3. The rig ahead in Tiberine: go in or don't
 4. First profit, top off spare hold, first weekly payment
 5. Marcellus jump exit: the Tallyman ambush. Try losing it once
-6. Franz at Four: bounty, marines, Red Stork alive or dead
+6. Franz at the Dust: bounty, marines, Red Stork alive or dead
 7. Saltgate bar: hire Fay and Mersham, then fly with them (Tab orders)
 8. Pay it off (or take the Navy offer), papers, the Wall, the Crossroads, title card
 
