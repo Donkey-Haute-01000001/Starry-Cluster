@@ -39,6 +39,7 @@ var _sub_rects: Array = []     ## [Rect2, dir, tons] for SELL ALL / FILL HOLD on
 var _card_btns: Array = []     ## [Rect2, Callable]: the open job card's verb
 var _open_job := ""            ## the job card opened by a click
 var _market_y := 0.0
+var _pop_x := 0.0
 var _acts_y := 0.0
 var _pops: Array = []          ## [text, colour, row y, age]: "+320 CR PROFIT" on a sale
 var _log: Array = []
@@ -302,8 +303,10 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
+		# Hover picks jobs and notices; a good stays picked till you click another,
+		# so the mouse can travel down to its SELL ALL / FILL HOLD.
 		var i := _item_at(event.position)
-		if i >= 0 and i != _sel:
+		if i >= 0 and i != _sel and _items[i]["kind"] != "good":
 			_pick(i)
 	elif event is InputEventMouseButton and event.pressed:
 		var n := 10 if event.shift_pressed else (9999 if event.ctrl_pressed else 1)
@@ -583,18 +586,19 @@ func _draw_market(x0: float, rx: float) -> void:
 	var top := _market_y
 	_tracked(Vector2(x0, top - 54), "MARKET", SEC, Color(DIM, a), 7.0)
 	var trader: bool = Career.friend_with_you() and Career.friend["role"] == "trader"
-	var c_price := x0 + 250.0
-	var c_verdict := x0 + 272.0
-	var c_best := x0 + 370.0
-	var c_margin := x0 + 610.0
-	var c_hold := x0 + 690.0
-	var c_trade := x0 + 720.0
-	_tracked(Vector2(x0 + 22, top - 26), "GOOD", 16, Color(OFF, a), 4.0)
+	var c_price := x0 + 290.0
+	var c_take := x0 + 360.0
+	var c_margin := x0 + 640.0
+	var c_hold := x0 + 740.0
 	_t(Vector2(c_price, top - 26), "BUY / SELL" if trader else "PRICE", 18, Color(OFF, a), false, true)
-	_t(Vector2(c_best, top - 26), "SELLS BEST AT", 18, Color(OFF, a))
-	_t(Vector2(c_margin, top - 26), "PER T", 18, Color(OFF, a), false, true)
-	_t(Vector2(c_hold, top - 26), "HOLD", 18, Color(OFF, a), false, true)
-	_sub_rects.clear()
+	# Key to the price colours.
+	var kx := x0 + 150.0
+	kx += _t(Vector2(kx, top - 54), "CHEAP", 18, Color(UIStyle.GREEN, a)) + 16.0
+	kx += _t(Vector2(kx, top - 54), "USUAL", 18, Color(WHITE, a * 0.8)) + 16.0
+	_t(Vector2(kx, top - 54), "DEAR", 18, Color(RED, a))
+	_t(Vector2(c_take, top - 26), "TAKE IT TO", 18, Color(OFF, a))
+	_t(Vector2(c_margin, top - 26), "PROFIT / T", 18, Color(OFF, a), false, true)
+	_t(Vector2(c_hold, top - 26), "YOURS", 18, Color(OFF, a), false, true)
 	# The best run from here: the biggest margin on anything you can buy.
 	var best_good := ""
 	var best_m := 0
@@ -606,7 +610,7 @@ func _draw_market(x0: float, rx: float) -> void:
 		var cost: int = int(Career.paid.get(g, bp)) if owned > 0 else bp
 		var m: int = int(best[1]) - cost if best[0] != "" and best[0] != station_id else 0
 		rows[g] = [best, m]
-		if m > best_m and best[0] != station_id:
+		if m > best_m:
 			best_m = m
 			best_good = g
 	var gi := 0
@@ -618,46 +622,33 @@ func _draw_market(x0: float, rx: float) -> void:
 		var y := top + gi * ROW_H + ROW * 0.3
 		gi += 1
 		var on := _sel == i
-		var col := UIStyle.GOLD if on else Color(WHITE, 0.85)
 		if on:
-			_t(Vector2(x0 - 4, y), ">", ROW, Color(col, ra), true)
-		var nw := _t(Vector2(x0 + 22, y), str(Data.goods[g]["name"]).to_upper(), ROW, Color(col, ra), on)
+			draw_rect(Rect2(x0 - 14, y - 24, rx - x0 + 14, ROW_H - 2), Color(UIStyle.GOLD, 0.07 * ra))
+		var col := UIStyle.GOLD if on else Color(WHITE, 0.85)
+		var nw := _t(Vector2(x0, y), str(Data.goods[g]["name"]).to_upper(), ROW, Color(col, ra), on)
 		if g == best_good:
-			_tracked(Vector2(x0 + 34 + nw, y - 3), "BEST RUN", 15, Color(UIStyle.GOLD, ra * (0.75 + 0.25 * sin(_age * 3.0))), 2.0)
+			_tracked(Vector2(x0 + 12 + nw, y - 3), "BEST RUN", 15, Color(UIStyle.GOLD, ra * (0.75 + 0.25 * sin(_age * 3.0))), 2.0)
 		var bp := Career.buy_price(station_id, g)
 		var sp := Career.sell_price(station_id, g)
 		var ptxt := Career.fmt(bp) if bp == sp else "%s / %s" % [Career.fmt(bp), Career.fmt(sp)]
-		_t(Vector2(c_price, y), ptxt, ROW, Color(UIStyle.GOLD if on else UIStyle.GREEN, ra), on, true)
-		# CHEAP / FAIR / DEAR against the March's usual price.
+		# The price's colour says it: green cheap, red dear, white usual, against the March.
 		var f := float(Career.price(station_id, g)) / maxf(1.0, float(Data.goods[g]["base"]))
-		var v := ["CHEAP", UIStyle.GREEN] if f < 0.9 else (["DEAR", RED] if f > 1.1 else ["FAIR", DIM])
-		_tracked(Vector2(c_verdict, y - 2), v[0], 18, Color(v[1], ra), 2.0)
+		var pc: Color = UIStyle.GREEN if f < 0.9 else (RED if f > 1.1 else WHITE)
+		_t(Vector2(c_price, y), ptxt, ROW, Color(pc, ra), on, true)
 		var best: Array = rows[g][0]
 		var m: int = rows[g][1]
 		if best[0] == station_id:
-			_t(Vector2(c_best, y), "HERE: SELL", 22, Color(UIStyle.GREEN, ra))
+			_t(Vector2(c_take, y), "SELL HERE", 24, Color(UIStyle.GREEN, ra))
 		elif best[0] != "":
-			_t(Vector2(c_best, y), "%s  %s" % [str(Data.stations[best[0]]["nick"]).to_upper(), Career.fmt(best[1])], 22, Color(BODY, ra))
-			_t(Vector2(c_margin, y), "%s%s" % ["+" if m >= 0 else "", Career.fmt(m)], 22, Color(UIStyle.GREEN if m > 0 else RED, ra), false, true)
-		else:
-			_t(Vector2(c_best, y), "NOBODY NEARBY", 22, Color(OFF, ra))
+			_t(Vector2(c_take, y), str(Data.stations[best[0]]["nick"]).to_upper(), 24, Color(BODY, ra))
+			_t(Vector2(c_margin, y), "%s%s" % ["+" if m >= 0 else "", Career.fmt(m)], 24, Color(UIStyle.GREEN if m > 0 else RED, ra), false, true)
 		var owned: int = Career.cargo.get(g, 0)
-		# Job cargo lives on its card; this is what's yours to sell.
-		_t(Vector2(c_hold, y), str(owned) if owned > 0 else "-", 22, Color(UIStyle.GREEN if owned > 0 else OFF, ra), false, true)
-		if on:
-			# One click: sell the lot, or fill the spare hold. Arrows still do a ton at a time.
-			var can_sell := owned > 0
-			var can_buy := Career.cargo_free() > 0 and Career.credits >= bp
-			var sw := _t(Vector2(c_trade, y), "SELL ALL", 22, Color(UIStyle.GOLD if can_sell else OFF, ra), can_sell)
-			_sub_rects.append([Rect2(c_trade - 6, y - 20, sw + 12, 28), -1, 9999])
-			var bx := c_trade + sw + 18.0
-			var bw := _t(Vector2(bx, y), "FILL", 22, Color(UIStyle.GOLD if can_buy else OFF, ra), can_buy)
-			_sub_rects.append([Rect2(bx - 6, y - 20, bw + 12, 28), 1, 9999])
-	# What the last sale made you, rising off its row.
+		_t(Vector2(c_hold, y), str(owned) if owned > 0 else "", 24, Color(UIStyle.GREEN, ra), false, true)
+	# What the last sale made you, at the end of the bottom bar where you sold.
 	for p in _pops:
 		var t: float = p[3]
 		var pa := clampf(2.0 - t * 1.1, 0.0, 1.0)
-		_t(Vector2(c_trade, p[2] - 18.0 - t * 30.0), p[0], 26, Color(p[1], pa), true)
+		_t(Vector2(_pop_x, size.y - 44.0 - t * 14.0), p[0], 28, Color(p[1], pa), true)
 
 
 ## The Charter account and the station's other notices, one line.
@@ -692,14 +683,42 @@ func _draw_comms() -> void:
 	_tracked(Vector2(170, top - 10), who.to_upper(), 22, UIStyle.GOLD, 4.0)
 
 
+## The bottom bar: what you can do with what's picked, then the keys.
+## On a good: SELL ALL and FILL HOLD as buttons, with the tons they'd move.
 func _draw_hints(x0: float) -> void:
 	_hint_rects.clear()
+	_sub_rects.clear()
 	var a := _flick(12)
-	var hs := [["CLICK", "OPEN A JOB / SELL ALL / FILL", Callable()], ["LEFT RIGHT", "1 TON", Callable()], ["SHIFT", "X10", Callable()],
-		["F", "UNDOCK", func(): main.undock()]]
+	var f: Font = Data.font_talk
 	var hx := x0
 	var hy := size.y - 44.0
-	var f: Font = Data.font_talk
+	var it: Dictionary = _items[_sel] if _sel < _items.size() else {}
+	if it.get("kind", "") == "good":
+		var g: String = it["good"]
+		var owned: int = Career.cargo.get(g, 0)
+		var bp := Career.buy_price(station_id, g)
+		var can_fill := mini(Career.cargo_free(), Career.credits / maxi(1, bp))
+		var btns := [["SELL ALL %d T" % owned, -1, owned > 0], ["FILL HOLD %d T" % can_fill, 1, can_fill > 0]]
+		for b in btns:
+			var w := f.get_string_size(b[0], HORIZONTAL_ALIGNMENT_LEFT, -1, HINT).x
+			var r := Rect2(hx, hy - 24, w + 24, 34)
+			var col: Color = UIStyle.GOLD if b[2] else OFF
+			draw_rect(r, Color(col, 0.12 * a))
+			draw_rect(r, Color(col, 0.8 * a), false, 1.5)
+			draw_string(f, Vector2(hx + 12, hy), b[0], HORIZONTAL_ALIGNMENT_LEFT, -1, HINT, Color(col, a))
+			_sub_rects.append([r, b[1], 9999])
+			hx += r.size.x + 16.0
+		_pop_x = hx + 14.0
+	# The keys, pinned right.
+	var hs := [["< >", "1 TON", Callable()], ["F", "UNDOCK", func(): main.undock()]]
+	if it.get("kind", "") == "job":
+		hs = [["CLICK", "OPEN", Callable()], ["F", "UNDOCK", func(): main.undock()]]
+	elif it.get("kind", "") == "act":
+		hs = [["CLICK", "OPEN", Callable()], ["F", "UNDOCK", func(): main.undock()]]
+	var total := 0.0
+	for h in hs:
+		total += f.get_string_size(h[0] + "  " + h[1], HORIZONTAL_ALIGNMENT_LEFT, -1, HINT).x + 40.0
+	hx = maxf(hx, size.x - 60.0 - total + 40.0)
 	for h in hs:
 		var kw := f.get_string_size(h[0] + "  ", HORIZONTAL_ALIGNMENT_LEFT, -1, HINT).x
 		var vw := f.get_string_size(h[1], HORIZONTAL_ALIGNMENT_LEFT, -1, HINT).x
@@ -707,4 +726,4 @@ func _draw_hints(x0: float) -> void:
 		draw_string(f, Vector2(hx + kw, hy), h[1], HORIZONTAL_ALIGNMENT_LEFT, -1, HINT, Color(DIM, a))
 		if h[2].is_valid():
 			_hint_rects.append([Rect2(hx - 6, hy - 22, kw + vw + 12, 30), h[2]])
-		hx += kw + vw + 46.0
+		hx += kw + vw + 40.0
