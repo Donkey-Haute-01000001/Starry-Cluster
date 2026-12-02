@@ -649,11 +649,14 @@ func _draw_market(x0: float, rx: float) -> void:
 			_t(Vector2(c_take, y), str(Data.stations[best[0]]["nick"]).to_upper(), 24, Color(BODY, ra))
 			_t(Vector2(c_margin, y), "%s%s" % ["+" if m >= 0 else "", Career.fmt(m)], 24, Color(UIStyle.GREEN if m > 0 else RED, ra), false, true)
 		var owned: int = Career.cargo.get(g, 0)
-		_t(Vector2(c_hold, y), str(owned) if owned > 0 else "", 24, Color(UIStyle.GREEN, ra), false, true)
-		# Cargo you're hauling for a job: cyan, the job colour, so it's never mistaken for yours.
+		# Under HOLD, right-aligned: yours in green, then cargo you're hauling for a
+		# job in cyan (the job colour), so it's never mistaken for yours.
 		var job: int = Career.job_cargo.get(g, 0)
+		var hx := c_hold
 		if job > 0:
-			_t(Vector2(c_hold + 96.0, y), "%d JOB" % job, 22, Color(UIStyle.CYAN, ra), false, true)
+			hx -= _t(Vector2(hx, y), "%d JOB" % job, 24, Color(UIStyle.CYAN, ra), false, true) + 12.0
+		if owned > 0:
+			_t(Vector2(hx, y), str(owned), 24, Color(UIStyle.GREEN, ra), false, true)
 	# What the last sale made you, at the end of the bottom bar where you sold.
 	for p in _pops:
 		var t: float = p[3]
