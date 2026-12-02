@@ -497,6 +497,11 @@ func _draw() -> void:
 func _draw_ledger(x0: float, y: float, a: float) -> void:
 	var bits := [["CREDITS", Career.fmt(Career.credits), UIStyle.GREEN],
 		["HOLD", "%d / %d T" % [Career.cargo_used(), Career.cargo_capacity], UIStyle.GREEN]]
+	var job_t := 0
+	for k in Career.job_cargo:
+		job_t += int(Career.job_cargo[k])
+	if job_t > 0:
+		bits.append(["", "%d T JOB" % job_t, UIStyle.CYAN])
 	if Career.loan_balance > 0:
 		var days_left := int(Career.next_payment_day) - int(Career.day)
 		bits.append(["LOAN", Career.fmt(Career.loan_balance), RED])
@@ -509,7 +514,10 @@ func _draw_ledger(x0: float, y: float, a: float) -> void:
 		bits.append(["WITH ME", str(Career.friend["name"]).to_upper(), WHITE])
 	var x := x0
 	for b in bits:
-		x += _t(Vector2(x, y), b[0] + " ", 24, Color(DIM, a))
+		if b[0] != "":
+			x += _t(Vector2(x, y), b[0] + " ", 24, Color(DIM, a))
+		else:
+			x -= 18.0
 		x += _t(Vector2(x, y), b[1], 24, Color(b[2], a)) + 30.0
 
 
@@ -546,8 +554,6 @@ func _draw_jobs(x0: float, rx: float) -> void:
 			_t(Vector2(hx + hw + 18, hy - 2), str(c["next"]).to_upper(), 22, Color(cy, a * 0.85))
 		var pr := r.end.x - 20.0
 		_t(Vector2(pr, hy), c["pay"] + " CR", 30, Color(UIStyle.GREEN, a), on, true)
-		var arrow := "-" if open else "+"
-		_t(Vector2(pr - Data.font_talk.get_string_size(c["pay"] + " CR", HORIZONTAL_ALIGNMENT_LEFT, -1, 30).x - 30, hy), arrow, 30, Color(cy, a * 0.7), false, true)
 		if not open:
 			continue
 		# The five facts, two to a line.
@@ -627,7 +633,7 @@ func _draw_market(x0: float, rx: float) -> void:
 		var col := UIStyle.GOLD if on else Color(WHITE, 0.85)
 		var nw := _t(Vector2(x0, y), str(Data.goods[g]["name"]).to_upper(), ROW, Color(col, ra), on)
 		if g == best_good:
-			_tracked(Vector2(x0 + 12 + nw, y - 3), "BEST RUN", 15, Color(UIStyle.GOLD, ra * (0.75 + 0.25 * sin(_age * 3.0))), 2.0)
+			_tracked(Vector2(x0 + 14 + nw, y - 2), "BEST RUN", 19, Color(UIStyle.GOLD, ra * (0.75 + 0.25 * sin(_age * 3.0))), 2.0)
 		var bp := Career.buy_price(station_id, g)
 		var sp := Career.sell_price(station_id, g)
 		var ptxt := Career.fmt(bp) if bp == sp else "%s / %s" % [Career.fmt(bp), Career.fmt(sp)]
@@ -644,6 +650,10 @@ func _draw_market(x0: float, rx: float) -> void:
 			_t(Vector2(c_margin, y), "%s%s" % ["+" if m >= 0 else "", Career.fmt(m)], 24, Color(UIStyle.GREEN if m > 0 else RED, ra), false, true)
 		var owned: int = Career.cargo.get(g, 0)
 		_t(Vector2(c_hold, y), str(owned) if owned > 0 else "", 24, Color(UIStyle.GREEN, ra), false, true)
+		# Cargo you're hauling for a job: cyan, the job colour, so it's never mistaken for yours.
+		var job: int = Career.job_cargo.get(g, 0)
+		if job > 0:
+			_t(Vector2(c_hold + 96.0, y), "%d JOB" % job, 22, Color(UIStyle.CYAN, ra), false, true)
 	# What the last sale made you, at the end of the bottom bar where you sold.
 	for p in _pops:
 		var t: float = p[3]
@@ -716,10 +726,13 @@ func _draw_hints(x0: float) -> void:
 				hx += r.size.x + 8.0
 			hx += 30.0
 		_pop_x = hx - 10.0
+	else:
+		# Nothing to trade picked yet: say how.
+		_t(Vector2(hx, hy), "CLICK A GOOD TO BUY OR SELL", HINT, Color(DIM, a))
 	# The keys, pinned right.
 	var hs := [["F", "UNDOCK", func(): main.undock()]]
 	if it.get("kind", "") == "job":
-		hs = [["CLICK", "OPEN", Callable()], ["F", "UNDOCK", func(): main.undock()]]
+		hs = [["CLICK", "CLOSE" if it["card"]["key"] == _open_job else "OPEN", Callable()], ["F", "UNDOCK", func(): main.undock()]]
 	elif it.get("kind", "") == "act":
 		hs = [["CLICK", "OPEN", Callable()], ["F", "UNDOCK", func(): main.undock()]]
 	var total := 0.0
