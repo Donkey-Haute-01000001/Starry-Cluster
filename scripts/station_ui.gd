@@ -593,9 +593,9 @@ func _draw_market(x0: float, rx: float) -> void:
 	_t(Vector2(c_price, top - 26), "BUY / SELL" if trader else "PRICE", 18, Color(OFF, a), false, true)
 	# Key to the price colours.
 	var kx := x0 + 150.0
-	kx += _t(Vector2(kx, top - 54), "CHEAP", 18, Color(UIStyle.GREEN, a)) + 16.0
-	kx += _t(Vector2(kx, top - 54), "USUAL", 18, Color(WHITE, a * 0.8)) + 16.0
-	_t(Vector2(kx, top - 54), "DEAR", 18, Color(RED, a))
+	kx += _t(Vector2(kx, top - 54), "SURPLUS", 18, Color(UIStyle.GREEN, a)) + 16.0
+	kx += _t(Vector2(kx, top - 54), "FAIR", 18, Color(WHITE, a * 0.8)) + 16.0
+	_t(Vector2(kx, top - 54), "SCARCE", 18, Color(RED, a))
 	_t(Vector2(c_take, top - 26), "TAKE IT TO", 18, Color(OFF, a))
 	_t(Vector2(c_margin, top - 26), "PROFIT / T", 18, Color(OFF, a), false, true)
 	_t(Vector2(c_hold, top - 26), "YOURS", 18, Color(OFF, a), false, true)
@@ -631,7 +631,7 @@ func _draw_market(x0: float, rx: float) -> void:
 		var bp := Career.buy_price(station_id, g)
 		var sp := Career.sell_price(station_id, g)
 		var ptxt := Career.fmt(bp) if bp == sp else "%s / %s" % [Career.fmt(bp), Career.fmt(sp)]
-		# The price's colour says it: green cheap, red dear, white usual, against the March.
+		# The price's colour says it: green surplus (cheap), red scarce (dear), white fair.
 		var f := float(Career.price(station_id, g)) / maxf(1.0, float(Data.goods[g]["base"]))
 		var pc: Color = UIStyle.GREEN if f < 0.9 else (RED if f > 1.1 else WHITE)
 		_t(Vector2(c_price, y), ptxt, ROW, Color(pc, ra), on, true)
