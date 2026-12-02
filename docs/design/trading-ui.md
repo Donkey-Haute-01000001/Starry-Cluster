@@ -42,3 +42,16 @@ Same screen, same 8 goods. Each market row reads left to right as one sentence:
 1. Row layout: verdict word only, margin column only, or both?
 2. Sort: fixed order, or best margin first?
 3. Profit pop on sale: yes / no?
+
+## Jobs (Vishnu 2026-12-01: "jobs need to be shown more prominently and dealt with in a way that gives players more certainty")
+
+Today: jobs are a small JOBS column under the market (starter run), plus notices (bounty, shady crates, navy, bar). Taking one is a notice click; what it pays, where it goes, what it costs you if you fail, isn't in one place.
+
+- **Endless Sky:** a Job Board screen. Each job: destination, cargo tons, pay, deadline. Accept/abandon buttons. Accepted jobs show in a list with the same facts; the map marks the destination.
+- **Mount & Blade:** quest log with giver, task, reward, days left; failing has a stated cost (relation drop).
+
+Baseline: every job card states the same five facts (what, where, pay, by when, risk if you fail), lives in one place, and stays visible until done.
+
+Open questions (after the trading cards):
+4. Where jobs live: their own tab on the station screen, or the top of the station page above the market?
+5. What every job card states (the five facts, or fewer)?
