@@ -596,7 +596,7 @@ func _draw_market(x0: float, rx: float) -> void:
 	kx += _t(Vector2(kx, top - 54), "SURPLUS", 18, Color(UIStyle.GREEN, a)) + 16.0
 	kx += _t(Vector2(kx, top - 54), "FAIR", 18, Color(WHITE, a * 0.8)) + 16.0
 	_t(Vector2(kx, top - 54), "SCARCE", 18, Color(RED, a))
-	_t(Vector2(c_take, top - 26), "TAKE IT TO", 18, Color(OFF, a))
+	_t(Vector2(c_take, top - 26), "DESTINATION", 18, Color(OFF, a))
 	_t(Vector2(c_margin, top - 26), "PROFIT / T", 18, Color(OFF, a), false, true)
 	_t(Vector2(c_hold, top - 26), "HOLD", 18, Color(OFF, a), false, true)
 	# The best run from here: the biggest margin on anything you can buy.
