@@ -982,6 +982,8 @@ func _draw_merchant(vp: Vector2, t: float) -> void:
 					_text(lp + Vector2(0, 27), hint, 12, UIStyle.GOLD, true)
 	elif main.merchant and main.docked_at == "" and not fight and not (main.story and main.story.scene in ["ambush", "ending"]):
 		_pinned_line(vp, "TRADE", _trade_hint(), 1.0)
+	if main.merchant and main.docked_at == "" and not fight and shown("job"):
+		_draw_job_pins(vp)
 
 	if main.edge and not main.edge.slip.is_empty():
 		_draw_tow_slip(vp, main.edge.slip)
@@ -1261,6 +1263,33 @@ func _pinned_line(vp: Vector2, tag: String, text: String, a: float) -> void:
 	draw_string(f, Vector2(x + gw, 92), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(0.9, 0.9, 0.94, a * 0.9))
 
 
+## The jobs you hold, pinned under the dispatch line: the same cyan cards as
+## the station page, one line each, with where to go next and the pay.
+func _draw_job_pins(vp: Vector2) -> void:
+	var f: Font = Data.font_talk
+	var cy := UIStyle.CYAN
+	var y := 112.0 + 40.0 * clampf(_slip_k * 2.0, 0.0, 1.0)   # under the dispatch slip while it shows
+	for j in Career.jobs:
+		var head := ("%s TO %s" % [Data.goods[j["good"]]["name"], Data.stations[j["to"]]["nick"]]).to_upper()
+		var nxt := ("DELIVER AT %s" % Data.stations[j["to"]]["nick"] if j["loaded"] else "PICK UP AT %s" % Data.stations[j["from"]]["nick"]).to_upper()
+		var pay := Career.fmt(j["pay"]) + " CR"
+		var hw := f.get_string_size(head, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x
+		var nw := f.get_string_size(nxt, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
+		var pw := f.get_string_size(pay, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x
+		var w := hw + nw + pw + 80.0
+		var r := Rect2(Vector2(roundf(vp.x * 0.5 - w * 0.5), y), Vector2(roundf(w), 32))
+		draw_rect(r, Color(0.016, 0.02, 0.047, 0.75))
+		draw_rect(r, Color(cy, 0.07))
+		draw_rect(r.grow(2), Color(cy, 0.12), false, 3.0)
+		draw_rect(r, Color(cy, 0.6), false, 1.0)
+		draw_rect(Rect2(r.position, Vector2(4, r.size.y)), cy)
+		var by := r.position.y + 23.0
+		draw_string(f, Vector2(r.position.x + 16, by), head, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(0.9, 0.9, 0.94))
+		draw_string(f, Vector2(r.position.x + 32 + hw, by - 1), nxt, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, cy)
+		draw_string(f, Vector2(r.end.x - 14 - pw, by), pay, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, UIStyle.GREEN)
+		y += 40.0
+
+
 ## Off-screen stations and jumps: a small mark and the name at the edge.
 func _draw_nav_pips(vp: Vector2) -> void:
 	var target: Node2D = main.objective_target()
@@ -1306,7 +1335,7 @@ func _draw_hold_strip() -> void:
 	var x := 30.0
 	var y := 150.0
 	var shown_rows := rows.slice(0, 4)
-	var bg := Rect2(Vector2(16, 132), Vector2(470, 14 + shown_rows.size() * 22 + (20 if rows.size() > 4 else 0)))
+	var bg := Rect2(Vector2(16, 132), Vector2(540, 14 + shown_rows.size() * 22 + (20 if rows.size() > 4 else 0)))
 	draw_rect(bg, Color(0.016, 0.02, 0.047, 0.72))
 	for r in shown_rows:
 		var g: String = r[0]

@@ -1727,6 +1727,7 @@ func _run_merchant_test() -> void:
 	Career.buy("bones", "parts", 20)
 	await _wait(0.05)
 	_shot("m_station")
+	Checks.check(station_ui._job_cards().size() >= 1 and station_ui._items[0]["kind"] == "job", "station: held job shown as a card on top")
 	undock()
 	_go("drip")
 	print("[merchant] at drip: hold=%d/%d job_cargo=%s cargo=%s" % [Career.cargo_used(), Career.cargo_capacity, Career.job_cargo, Career.cargo])
