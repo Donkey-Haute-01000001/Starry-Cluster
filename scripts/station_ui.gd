@@ -648,7 +648,7 @@ func _draw_market(x0: float, rx: float) -> void:
 	for p in _pops:
 		var t: float = p[3]
 		var pa := clampf(2.0 - t * 1.1, 0.0, 1.0)
-		_t(Vector2(_pop_x, size.y - 44.0 - t * 14.0), p[0], 28, Color(p[1], pa), true)
+		_t(Vector2(_pop_x, size.y - 44.0 - t * 14.0), p[0], 24, Color(p[1], pa), true)
 
 
 ## The Charter account and the station's other notices, one line.
@@ -698,19 +698,26 @@ func _draw_hints(x0: float) -> void:
 		var owned: int = Career.cargo.get(g, 0)
 		var bp := Career.buy_price(station_id, g)
 		var can_fill := mini(Career.cargo_free(), Career.credits / maxi(1, bp))
-		var btns := [["SELL ALL %d T" % owned, -1, owned > 0], ["FILL HOLD %d T" % can_fill, 1, can_fill > 0]]
-		for b in btns:
-			var w := f.get_string_size(b[0], HORIZONTAL_ALIGNMENT_LEFT, -1, HINT).x
-			var r := Rect2(hx, hy - 24, w + 24, 34)
-			var col: Color = UIStyle.GOLD if b[2] else OFF
-			draw_rect(r, Color(col, 0.12 * a))
-			draw_rect(r, Color(col, 0.8 * a), false, 1.5)
-			draw_string(f, Vector2(hx + 12, hy), b[0], HORIZONTAL_ALIGNMENT_LEFT, -1, HINT, Color(col, a))
-			_sub_rects.append([r, b[1], 9999])
-			hx += r.size.x + 16.0
-		_pop_x = hx + 14.0
+		# Two plain groups: SELL 1 / 10 / ALL, BUY 1 / 10 / FILL. Tons on the big ones.
+		var groups := [["SELL", -1, owned, [["1", 1], ["10", 10], ["ALL %d T" % owned, 9999]]],
+			["BUY", 1, can_fill, [["1", 1], ["10", 10], ["FILL %d T" % can_fill, 9999]]]]
+		for grp in groups:
+			hx += _t(Vector2(hx, hy), grp[0], HINT, Color(WHITE, a * 0.85)) + 12.0
+			for b in grp[3]:
+				var ok: bool = grp[2] >= mini(b[1], 1) and grp[2] > 0
+				var w := f.get_string_size(b[0], HORIZONTAL_ALIGNMENT_LEFT, -1, HINT).x
+				var r := Rect2(hx, hy - 24, w + 22, 34)
+				var col: Color = UIStyle.GOLD if ok else OFF
+				var hot := r.has_point(get_local_mouse_position())
+				draw_rect(r, Color(col, (0.24 if hot and ok else 0.1) * a))
+				draw_rect(r, Color(col, 0.8 * a), false, 1.5)
+				draw_string(f, Vector2(hx + 11, hy), b[0], HORIZONTAL_ALIGNMENT_LEFT, -1, HINT, Color(col, a))
+				_sub_rects.append([r, grp[1], b[1]])
+				hx += r.size.x + 8.0
+			hx += 30.0
+		_pop_x = hx - 10.0
 	# The keys, pinned right.
-	var hs := [["< >", "1 TON", Callable()], ["F", "UNDOCK", func(): main.undock()]]
+	var hs := [["F", "UNDOCK", func(): main.undock()]]
 	if it.get("kind", "") == "job":
 		hs = [["CLICK", "OPEN", Callable()], ["F", "UNDOCK", func(): main.undock()]]
 	elif it.get("kind", "") == "act":
