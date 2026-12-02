@@ -1688,6 +1688,26 @@ func _run_merchant_test() -> void:
 					await _wait(0.3)
 					station_ui._open_notice(station_ui._notices()[int(bits[2])])
 					await _wait(0.6)
+				elif what.begins_with("jobs_"):
+					# jobs_<station>: the station page with a job held, an offer open, a sale's pop.
+					Career.flags["franz_met"] = true
+					Career.flags["starter_done"] = true
+					Career.first_job()
+					for j in Career.jobs:
+						j["loaded"] = true
+					Career.job_cargo["water"] = 20
+					var sid := what.substr(5)
+					_go(sid)
+					Career.buy("bones", "parts", 6)
+					await _wait(0.5)
+					var cards: Array = station_ui._job_cards()
+					station_ui._open_job = cards[-1]["key"]
+					station_ui._refresh()
+					for i in station_ui._items.size():
+						if station_ui._items[i]["kind"] == "good" and station_ui._items[i]["good"] == "parts":
+							station_ui._sel = i
+					station_ui._trade(-1, 3)
+					await _wait(0.4)
 				else:
 					Career.flags["franz_met"] = true
 					_go(what)
