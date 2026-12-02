@@ -265,21 +265,14 @@ func _gui_input(event: InputEvent) -> void:
 					return
 			for s in _sub_rects:
 				if s[0].has_point(event.position):
-					_trade(s[1], n)
+					_trade(s[1], s[2])
 					accept_event()
 					return
 			var i := _item_at(event.position)
 			if i >= 0:
 				_sel = i
-				if _items[i]["kind"] == "good":
-					_trade(1, n)
-				else:
-					_act()
-		elif event.button_index == MOUSE_BUTTON_RIGHT:
-			var i := _item_at(event.position)
-			if i >= 0 and _items[i]["kind"] == "good":
-				_sel = i
-				_trade(-1, n)
+				if _items[i]["kind"] != "good":
+					_act()  # a good's row just picks it; its buttons trade
 		accept_event()
 
 
@@ -459,13 +452,29 @@ func _draw_market(x0: float, rx: float) -> void:
 		elif g in st["wants"]:
 			_tracked(Vector2(c_tag, y - 3), "NEEDED", SMALL, Color(UIStyle.GOLD, ra), 2.0)
 		if on:
+			# One click: sell the lot, or fill the spare hold. Arrows still do a ton at a time.
 			var can_sell := owned > 0
 			var can_buy := Career.cargo_free() > 0 and Career.credits >= bp
-			var sw := _t(Vector2(c_trade, y), "< SELL", ROW - 4, Color(UIStyle.GOLD if can_sell else OFF, ra), can_sell)
-			_sub_rects.append([Rect2(c_trade - 6, y - 24, sw + 12, 32), -1])
+			var sw := _t(Vector2(c_trade, y), "SELL ALL", ROW - 4, Color(UIStyle.GOLD if can_sell else OFF, ra), can_sell)
+			_sub_rects.append([Rect2(c_trade - 6, y - 24, sw + 12, 32), -1, 9999])
 			var bx := c_trade + sw + 36.0
-			var bw := _t(Vector2(bx, y), "BUY >", ROW - 4, Color(UIStyle.GOLD if can_buy else OFF, ra), can_buy)
-			_sub_rects.append([Rect2(bx - 6, y - 24, bw + 12, 32), 1])
+			var bw := _t(Vector2(bx, y), "FILL HOLD", ROW - 4, Color(UIStyle.GOLD if can_buy else OFF, ra), can_buy)
+			_sub_rects.append([Rect2(bx - 6, y - 24, bw + 12, 32), 1, 9999])
+			# Where it's worth taking: the best buyer in the March, and the margin per ton.
+			var best: Array = Career.best_market(g)
+			var tip := ""
+			var tip_col := DIM
+			if best[0] != "" and best[0] != station_id:
+				var cost: int = int(Career.paid.get(g, bp)) if owned > 0 else bp
+				var margin: int = int(best[1]) - cost
+				tip = "SELLS BEST AT %s: %s  (%s%s / T)" % [str(Data.stations[best[0]]["nick"]).to_upper(), Career.fmt(best[1]), "+" if margin >= 0 else "", Career.fmt(margin)]
+				tip_col = UIStyle.GREEN if margin > 0 else UIStyle.RED
+			elif best[0] == station_id:
+				tip = "BEST PRICE IN THE MARCH IS HERE: SELL"
+				tip_col = UIStyle.GREEN
+			else:
+				tip = "NOBODY NEARBY IS SHORT OF THIS"
+			_t(Vector2(c_tag, top - 26), tip, SMALL + 2, Color(tip_col, ra))
 
 
 func _draw_lower(x0: float, rx: float) -> void:
@@ -550,8 +559,8 @@ func _draw_comms() -> void:
 func _draw_hints(x0: float) -> void:
 	_hint_rects.clear()
 	var a := _flick(12)
-	var hs := [["UP DOWN", "PICK", Callable()], ["LEFT RIGHT", "SELL BUY", Callable()], ["SHIFT", "X10", Callable()],
-		["CTRL", "ALL", Callable()], ["F", "UNDOCK", func(): main.undock()]]
+	var hs := [["CLICK", "SELL ALL / FILL HOLD", Callable()], ["LEFT RIGHT", "1 TON", Callable()], ["SHIFT", "X10", Callable()],
+		["F", "UNDOCK", func(): main.undock()]]
 	var hx := x0
 	var hy := size.y - 44.0
 	var f: Font = Data.font_talk
