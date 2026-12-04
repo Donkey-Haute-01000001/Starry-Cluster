@@ -158,7 +158,7 @@ func _refresh() -> void:
 	# 2026-12-04): tighter cards and rows first, then shut cards fold into a
 	# "+N MORE" line (all of them are in the journal).
 	var cards := _job_cards()
-	var has_acts := _charter_open() and _tab == "market"
+	var has_acts := false
 	for n in _notices():
 		has_acts = has_acts or (not n.has("job") and _tab == "jobs")
 	if _tab != "jobs":
@@ -216,7 +216,7 @@ func _refresh() -> void:
 	if _folded > 0:
 		y += 26.0
 	_market_y = (y + 46.0 + 30.0) if _tab == "jobs" else _jobs_top() + 124.0
-	y = _market_y if _tab == "market" else y
+	y = _market_y if _tab == "market" else (_jobs_top() + 404.0 if _tab == "loan" else y)
 	for g in goods:
 		_items.append({"kind": "good", "good": g, "rect": Rect2(x0 - 30, y - _row_h * 0.5 - 6, rx - x0 + 30, _row_h)})
 		y += _row_h
@@ -225,7 +225,7 @@ func _refresh() -> void:
 	var ay := y + 24.0
 	_acts_y = ay
 	var row := []
-	if _charter_open() and _tab == "market":
+	if _charter_open() and _tab == "loan":
 		row.append_array(_charter_acts())
 	for n in _notices():
 		if not n.has("job") and _tab == "jobs":
@@ -433,7 +433,8 @@ func _unhandled_input(event: InputEvent) -> void:
 				return
 			_act()
 		KEY_TAB:
-			_set_tab("market" if _tab == "jobs" else "jobs")
+			var order := ["jobs", "market", "loan"]
+			_set_tab(order[(order.find(_tab) + (2 if event.shift_pressed else 1)) % 3])
 		_:
 			return
 	get_viewport().set_input_as_handled()
@@ -654,6 +655,7 @@ func _draw() -> void:
 	draw_rect(pr, Color(1, 1, 1, 0.07 * a), false, 1.0)
 
 	_draw_tabs(x0)
+	_draw_loan(x0, rx)
 	_draw_jobs(x0, rx)
 	_draw_market(x0, rx)
 	_draw_acts(x0)
@@ -677,8 +679,15 @@ func _draw_ledger(x0: float, rx: float, y: float, a: float) -> void:
 			cells.append(["OVERDUE", Career.fmt(Career.arrears), RED, ""])
 	else:
 		cells.append(["LOAN", "PAID", UIStyle.GREEN, ""])
+	# Escorts (Vishnu 2026-12-04): Dez and the hired captains fly their own
+	# ships in your fleet, M&B-party style, so they read as escorts.
+	var esc: Array = []
 	if Career.friend_with_you():
-		cells.append(["WITH ME", str(Career.friend["name"]).to_upper(), WHITE, ""])
+		esc.append(str(Career.friend["name"]).to_upper())
+	for id in Career.crew:
+		esc.append(str(Data.captains[id]["name"]).to_upper())
+	if not esc.is_empty():
+		cells.append(["ESCORTS", ", ".join(esc), Neon.color("people"), ""])
 	cells.append(["WEEK %d" % Career.week(), "DAY %d" % (int(Career.day) + 1), WHITE, ""])
 	var cw := (rx - x0) / 2.0
 	for k in cells.size():
@@ -788,6 +797,46 @@ func _draw_jobs(x0: float, rx: float) -> void:
 		_t(Vector2(x0, top + 70), "NO JOBS HERE THIS WEEK.", 24, Color(OFF, a))
 
 
+## LOAN: the Charter's hold on the rig, in big numbers. Payments only at the
+## Counter (Charter offices); elsewhere it says where to go.
+func _draw_loan(x0: float, rx: float) -> void:
+	if _tab != "loan":
+		return
+	var a := _flick(2)
+	var ch: Color = Neon.color("charter")
+	var top := _jobs_top() + 96.0
+	var total := float(Data.LOAN_TOTAL)
+	var paid := clampf(1.0 - float(Career.loan_balance) / total, 0.0, 1.0)
+	_tracked(Vector2(x0, top), "CHARTER COMPANY FINANCING", SEC, Color(ch, a), 7.0)
+	if Career.loan_balance <= 0:
+		_t(Vector2(x0, top + 70), "PAID IN FULL. THE RIG IS YOURS.", 40, Color(UIStyle.GREEN, a), true)
+		_t(Vector2(x0, top + 116), "PAPERS ON FILE AT THE COUNTER.", 24, Color(BODY, a))
+		return
+	# Owed, big; the bar fills as the rig becomes yours.
+	_t(Vector2(x0, top + 44), "OWED", 18, Color(DIM, a))
+	_t(Vector2(x0, top + 100), Career.fmt(Career.loan_balance) + " CR", 56, Color(RED, a), true)
+	_t(Vector2(rx - 20, top + 100), "%d%% YOURS" % int(paid * 100.0), 28, Color(UIStyle.GREEN, a), false, true)
+	var bar := Rect2(x0, top + 120, rx - x0 - 20, 10)
+	draw_rect(bar, Color(1, 1, 1, 0.06 * a))
+	draw_rect(Rect2(bar.position, Vector2(bar.size.x * paid, bar.size.y)), Color(UIStyle.GREEN, 0.85 * a))
+	# This week, strikes, overdue: three blocks.
+	var days_left := int(Career.next_payment_day) - int(Career.day)
+	var due := mini(Data.LOAN_WEEKLY, Career.loan_balance)
+	var blocks := [["DUE DAY %d" % (int(Career.next_payment_day) + 1), Career.fmt(due) + " CR", RED if days_left <= 1 else WHITE],
+		["STRIKES", "%d OF 2" % Career.strikes, RED if Career.strikes > 0 else UIStyle.GREEN],
+		["OVERDUE", Career.fmt(Career.arrears) + " CR" if Career.arrears > 0 else "NONE", RED if Career.arrears > 0 else UIStyle.GREEN]]
+	var bw := (rx - x0 - 20) / 3.0
+	for k in blocks.size():
+		var b: Array = blocks[k]
+		var bx := x0 + k * bw
+		_tracked(Vector2(bx, top + 180), b[0], 16, Color(DIM, a), 4.0)
+		_t(Vector2(bx, top + 216), UIStyle.fit(Data.font_talk, b[1], 30, bw - 20.0), 30, Color(b[2], a))
+	var note := "A missed week is a strike and %d%% on the balance. Two strikes and Charter Recovery sends a cutter." % int(Data.LOAN_INTEREST * 100.0)
+	Neon.draw(self, Data.font_talk, Vector2(x0, top + 248), Neon.parse(note), rx - x0 - 20, 20, BODY, a * 0.8, 1e9, false, 2)
+	if not _charter_open():
+		_t(Vector2(x0, top + 326), "PAY EARLY AT THE COUNTER, AURELIA.", 24, Color(OFF, a))
+
+
 ## The tabs, top of the page: JOBS and MARKET, one shown at a time.
 func _draw_tabs(x0: float) -> void:
 	_tab_rects.clear()
@@ -795,7 +844,7 @@ func _draw_tabs(x0: float) -> void:
 	var x := x0 - 34.0
 	var y := _jobs_top() + 16.0
 	var base := _jobs_top() + 34.0   # the panel's top edge
-	for t in [["jobs", "JOBS", UIStyle.CYAN], ["market", "MARKET", WHITE]]:
+	for t in [["jobs", "JOBS", UIStyle.CYAN], ["market", "MARKET", WHITE], ["loan", "LOAN", Neon.color("charter")]]:
 		var on: bool = _tab == t[0]
 		var w := _tracked_w(t[1], 24, 7.0)
 		var r := Rect2(x, base - 50, w + 48, 50)
@@ -903,7 +952,8 @@ func _draw_acts(x0: float) -> void:
 		if on:
 			draw_line(Vector2(r.position.x + 4, r.end.y), Vector2(r.end.x - 4, r.end.y), Color(UIStyle.GOLD, a * 0.8), 2.0)
 	if has:
-		_tracked(Vector2(x0, _acts_y), "CHARTER" if _tab == "market" else "NOTICES", SEC, Color(DIM, a), 7.0)
+		if _tab != "loan":
+			_tracked(Vector2(x0, _acts_y), "NOTICES", SEC, Color(DIM, a), 7.0)
 
 
 func _draw_comms() -> void:
@@ -953,7 +1003,9 @@ func _draw_hints(x0: float) -> void:
 		_pop_x = hx - 10.0
 	else:
 		# Nothing to trade picked yet: say how.
-		_t(Vector2(hx, hy), "CLICK A GOOD TO BUY OR SELL" if _tab == "market" else "CLICK A JOB TO OPEN IT", HINT, Color(DIM, a))
+		var hint := {"market": "CLICK A GOOD TO BUY OR SELL", "jobs": "CLICK A JOB TO OPEN IT"}.get(_tab, "") as String
+		if hint != "":
+			_t(Vector2(hx, hy), hint, HINT, Color(DIM, a))
 	# The keys, pinned right.
 	var hs := [["F", "UNDOCK", func(): main.undock()]]
 	if it.get("kind", "") == "job":

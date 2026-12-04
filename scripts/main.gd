@@ -1726,6 +1726,15 @@ func _run_merchant_test() -> void:
 					await _wait(0.3)
 					station_ui._open_notice(station_ui._notices()[int(bits[2])])
 					await _wait(0.6)
+				elif what.begins_with("loan_"):
+					Career.flags["starter_done"] = true
+					Career.flags["met_charlie"] = true
+					Career.loan_balance = 31400
+					Career.strikes = 1
+					Career.arrears = 1200
+					_go(what.substr(5))
+					station_ui._set_tab("loan")
+					await _wait(2.0)
 				elif what.begins_with("market_"):
 					Career.flags["starter_done"] = true
 					Career.flags["met_charlie"] = true
