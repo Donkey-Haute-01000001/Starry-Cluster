@@ -44,6 +44,7 @@ var _row_h := ROW_H
 var _folded := 0               ## shut cards that didn't fit: "+N MORE"
 var _fold_y := 0.0
 var _flash := ["", 9.0]        ## [job key, age]: a gold flash on the card you just took
+var left_style := "a"          ## look test: "a" neon, "b" dock sign
 var _tab := "market"           ## "jobs" or "market": one at a time (Vishnu 2026-12-04, "super busy")
 var _tab_rects: Array = []     ## [Rect2, tab]
 var _dispatch_y := -1.0        ## the CHARTER DISPATCH label above this week's runs
@@ -629,13 +630,36 @@ func _draw() -> void:
 	# Left: who this station is, then where you stand. The right is only the tab.
 	var lx := 70.0
 	var lw := x0 - 150.0
-	_tracked(Vector2(lx, 84), UIStyle.fit(Data.font_bold, str(st["nick"]).to_upper(), 34, lw), 34, Color(1, 1, 1, a), 9.0, Data.font_bold)
-	var meta := "%s     DAY %d     WK %d" % [str(st["name"]).to_upper(), int(Career.day) + 1, Career.week()]
-	if _tracked_w(meta, 20, 3.0) > lw:
-		meta = "DAY %d     WK %d" % [int(Career.day) + 1, Career.week()]
-	_tracked(Vector2(lx, 118), meta, 20, Color(DIM, a), 3.0)
-	draw_multiline_string(Data.font_talk, Vector2(lx, 160), str(st["desc"]), HORIZONTAL_ALIGNMENT_LEFT, lw, 22, 3, Color(BODY, a * 0.85))
-	_draw_ledger(lx, lx + lw, 262, a)
+	var sys: Dictionary = Data.systems[st["system"]]
+	var sec := str(sys.get("security", ""))
+	var sec_col: Color = UIStyle.GREEN if sec == "Core" else (RED if sec == "Rough" else (UIStyle.GOLD if sec == "Mid" else UIStyle.CYAN))
+	var dy := 0.0
+	if left_style == "b":
+		# Dock sign: the name stencilled like a hull mark, the note in pen.
+		_tracked(Vector2(lx, 92), UIStyle.fit(Data.font_stamp, str(st["nick"]).to_upper(), 52, lw), 52, Color(UIStyle.GOLD, a), 6.0, Data.font_stamp)
+		draw_rect(Rect2(lx, 108, lw, 2), Color(UIStyle.GOLD, 0.5 * a))
+		var sx := lx + _tracked(Vector2(lx, 136), str(st["name"]).to_upper(), 18, Color(DIM, a), 4.0) + 22.0
+		sx += _tracked(Vector2(sx, 136), str(sys["name"]).to_upper(), 18, Color(WHITE, a * 0.8), 4.0) + 22.0
+		_tracked(Vector2(sx, 136), sec.to_upper(), 18, Color(sec_col, a), 4.0)
+		var pink := Color(1.0, 0.43, 0.75)
+		for o in [Vector2(-1, 0), Vector2(1, 0), Vector2(0, -1), Vector2(0, 1)]:
+			draw_multiline_string(Data.font_hand, Vector2(lx, 180) + o * 2.0, str(st["desc"]), HORIZONTAL_ALIGNMENT_LEFT, lw, 30, 3, Color(pink, 0.12 * a))
+		draw_multiline_string(Data.font_hand, Vector2(lx, 180), str(st["desc"]), HORIZONTAL_ALIGNMENT_LEFT, lw, 30, 3, Color(pink, a))
+		dy = 14.0
+	else:
+		# Neon: the name lit, the place and how safe, the note with its world words lit.
+		var nm := UIStyle.fit(Data.font_bold, str(st["nick"]).to_upper(), 38, lw)
+		for k in 3:
+			_tracked(Vector2(lx, 86), nm, 38, Color(sec_col, 0.10 * a), 9.0, Data.font_bold)
+		_tracked(Vector2(lx, 86), nm, 38, Color(1, 1, 1, a), 9.0, Data.font_bold)
+		draw_rect(Rect2(lx, 100, 46, 3), Color(sec_col, a))
+		var sx := lx + _tracked(Vector2(lx, 132), str(sys["name"]).to_upper(), 20, Color(WHITE, a * 0.85), 4.0) + 20.0
+		sx += _tracked(Vector2(sx, 132), str(sys["nick"]).to_upper(), 20, Color(DIM, a), 4.0) + 20.0
+		_tracked(Vector2(sx, 132), sec.to_upper(), 20, Color(sec_col, a), 4.0)
+		_tracked(Vector2(lx, 158), str(st["name"]).to_upper(), 16, Color(OFF, a), 4.0)
+		Neon.draw(self, Data.font_talk, Vector2(lx, 176), Neon.parse(str(st["desc"])), lw, 22, BODY, a * 0.95, 1e9, false, 3)
+		dy = 30.0
+	_draw_ledger(lx, lx + lw, 270 + dy, a)
 	# The right panel: a quiet frame so the tab stands alone.
 	var pr := Rect2(x0 - 34, _jobs_top() + 34, rx - x0 + 54, size.y - 92 - (_jobs_top() + 34))
 	draw_rect(pr, Color(1, 1, 1, 0.025 * a))
@@ -667,6 +691,7 @@ func _draw_ledger(x0: float, rx: float, y: float, a: float) -> void:
 		cells.append(["LOAN", "PAID", UIStyle.GREEN, ""])
 	if Career.friend_with_you():
 		cells.append(["WITH ME", str(Career.friend["name"]).to_upper(), WHITE, ""])
+	cells.append(["WEEK %d" % Career.week(), "DAY %d" % (int(Career.day) + 1), WHITE, ""])
 	var cw := (rx - x0) / 2.0
 	for k in cells.size():
 		var c: Array = cells[k]

@@ -1726,6 +1726,13 @@ func _run_merchant_test() -> void:
 					await _wait(0.3)
 					station_ui._open_notice(station_ui._notices()[int(bits[2])])
 					await _wait(0.6)
+				elif what.begins_with("lefta_") or what.begins_with("leftb_"):
+					Career.flags["starter_done"] = true
+					Career.flags["met_charlie"] = true
+					station_ui.left_style = what.substr(4, 1)
+					_go(what.substr(6))
+					station_ui._set_tab("market")
+					await _wait(2.0)
 				elif what.begins_with("market_"):
 					Career.flags["starter_done"] = true
 					Career.flags["met_charlie"] = true
