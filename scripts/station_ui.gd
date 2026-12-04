@@ -38,6 +38,11 @@ var _hint_rects: Array = []
 var _sub_rects: Array = []     ## [Rect2, dir, tons] for SELL ALL / FILL HOLD on the picked good
 var _card_btns: Array = []     ## [Rect2, Callable]: the open job card's verb
 var _open_job := ""            ## the job card opened by a click
+var _card_h := CARD_H         ## shut card height, tightened when the page is full
+var _card_gap := CARD_GAP
+var _row_h := ROW_H
+var _folded := 0               ## shut cards that didn't fit: "+N MORE"
+var _fold_y := 0.0
 var _board_open := false       ## Charter Dispatch list shown (the market steps aside)
 var _market_y := 0.0
 var _pop_x := 0.0
@@ -116,21 +121,66 @@ func _refresh() -> void:
 	var x0 := _x0()
 	var rx := size.x - 60.0
 	# Jobs first: a card each, the most important thing on the page.
+	# Everything must fit above the bottom bar (nothing overlaps, Vishnu
+	# 2026-12-04): tighter cards and rows first, then shut cards fold into a
+	# "+N MORE" line (all of them are in the journal).
+	var cards := _job_cards()
+	var has_acts := _charter_open()
+	for n in _notices():
+		has_acts = has_acts or not n.has("job")
+	var goods: Array = [] if _board_open else Data.goods_order
+	var limit := size.y - 78.0 - (34.0 if has_acts else 0.0)
+	var fold := 0
+	for step in 12:
+		var tight := mini(step, 2)
+		_card_h = [CARD_H, 40.0, 36.0][tight]
+		_card_gap = [CARD_GAP, 6.0, 4.0][tight]
+		_row_h = [ROW_H, 30.0, 27.0][tight]
+		fold = maxi(0, step - 2)
+		var hh := 0.0
+		var shut := 0      # held jobs, shut: these can fold (the journal lists them)
+		for c in cards:
+			if c.get("dispatch", false):
+				continue
+			if c["key"] == _open_job:
+				hh += CARD_OPEN_H + _card_gap
+			elif c.get("offer", false):
+				hh += _card_h + _card_gap
+			else:
+				shut += 1
+		hh += (shut - mini(fold, shut)) * (_card_h + _card_gap) + (26.0 if fold > 0 else 0.0)
+		if _jobs_top() + 30.0 + hh + 76.0 + goods.size() * _row_h <= limit or fold >= shut:
+			break
+	_folded = 0
 	var y := _jobs_top() + 30.0
-	for c in _job_cards():
+	var shut_seen := 0
+	var shut_total := 0
+	for c in cards:
+		if not c.get("dispatch", false) and not c.get("offer", false) and c["key"] != _open_job:
+			shut_total += 1
+	for c in cards:
 		if c.get("dispatch", false):
 			# Charter Dispatch rides the JOBS label line: no height of its own.
 			_items.append({"kind": "job", "card": c, "rect": Rect2(x0 + 100, _jobs_top() - 6, rx - x0 - 100, 30)})
 			continue
-		var h := CARD_OPEN_H if c["key"] == _open_job else CARD_H
+		var is_open: bool = c["key"] == _open_job
+		if not is_open and not c.get("offer", false):
+			shut_seen += 1
+			if shut_seen > shut_total - fold:
+				_folded += 1
+				continue
+		var h := CARD_OPEN_H if is_open else _card_h
 		var inset := 28.0 if c.get("offer", false) and str(c["key"]).begins_with("board_") else 0.0
 		_items.append({"kind": "job", "card": c, "rect": Rect2(x0 - 14 + inset, y, rx - x0 + 14 - inset, h)})
-		y += h + CARD_GAP
+		y += h + _card_gap
+	_fold_y = y + 16.0
+	if _folded > 0:
+		y += 26.0
 	_market_y = y + 46.0 + 30.0
 	y = _market_y
-	for g in ([] if _board_open else Data.goods_order):
-		_items.append({"kind": "good", "good": g, "rect": Rect2(x0 - 30, y - ROW_H * 0.5 - 6, rx - x0 + 30, ROW_H)})
-		y += ROW_H
+	for g in goods:
+		_items.append({"kind": "good", "good": g, "rect": Rect2(x0 - 30, y - _row_h * 0.5 - 6, rx - x0 + 30, _row_h)})
+		y += _row_h
 	# One line under the market: the Charter account, then the notices.
 	var ax := x0 + 120.0
 	var ay := y + 24.0
@@ -216,7 +266,7 @@ func _job_cards() -> Array:
 		for r in runs:
 			best = maxi(best, int(r["pay"]))
 		out.append({"key": "dispatch", "dispatch": true, "head": "CHARTER DISPATCH",
-			"next": "%d RUNS THIS WEEK" % runs.size(), "pay": "UP TO " + Career.fmt(best)})
+			"next": "%d RUN%s THIS WEEK" % [runs.size(), "" if runs.size() == 1 else "S"], "pay": "UP TO " + Career.fmt(best)})
 		if _board_open:
 			for r in runs:
 				out.append(_board_card(r, true))
@@ -490,6 +540,14 @@ func _t(pos: Vector2, s: String, sz: int, col: Color, glow := false, right := fa
 
 
 ## Small tracked caps: section labels and the header.
+func _tracked_w(s: String, sz: int, gap: float, font: Font = null) -> float:
+	var f: Font = font if font else Data.font_talk
+	var w := 0.0
+	for ch in s:
+		w += f.get_string_size(ch, HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x + gap
+	return w
+
+
 func _tracked(pos: Vector2, s: String, sz: int, col: Color, gap: float, font: Font = null) -> float:
 	var f: Font = font if font else Data.font_talk
 	var x := pos.x
@@ -529,14 +587,16 @@ func _draw() -> void:
 	var a := _flick(0)
 	var rx := size.x - 60.0
 	# Header: the station's name, tracked white; the place and the day, dim.
-	_tracked(Vector2(x0, 84), str(st["nick"]).to_upper(), 34, Color(1, 1, 1, a), 9.0, Data.font_bold)
+	var tw := _tracked(Vector2(x0, 84), str(st["nick"]).to_upper(), 34, Color(1, 1, 1, a), 9.0, Data.font_bold)
 	var meta := "%s     DAY %d     WK %d" % [str(st["name"]).to_upper(), int(Career.day) + 1, Career.week()]
-	var mw := 0.0
-	for ch in meta:
-		mw += Data.font_talk.get_string_size(ch, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x + 3.0
+	var mw := _tracked_w(meta, 22, 3.0)
+	if x0 + tw + 40.0 > rx - mw:
+		# The official name would run into the station's: day and week only.
+		meta = "DAY %d     WK %d" % [int(Career.day) + 1, Career.week()]
+		mw = _tracked_w(meta, 22, 3.0)
 	_tracked(Vector2(rx - mw, 80), meta, 22, Color(DIM, a), 3.0)
-	draw_string(Data.font_talk, Vector2(x0, 118), str(st["desc"]), HORIZONTAL_ALIGNMENT_LEFT, rx - x0, 22, Color(BODY, a * 0.85))
-	_draw_ledger(x0, 154, a)
+	draw_string(Data.font_talk, Vector2(x0, 118), UIStyle.fit(Data.font_talk, str(st["desc"]), 22, rx - x0), HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(BODY, a * 0.85))
+	_draw_ledger(x0, rx, 154, a)
 
 	_draw_jobs(x0, rx)
 	_draw_market(x0, rx)
@@ -547,7 +607,7 @@ func _draw() -> void:
 
 
 ## Your money and your hold, on one line under the header.
-func _draw_ledger(x0: float, y: float, a: float) -> void:
+func _draw_ledger(x0: float, rx: float, y: float, a: float) -> void:
 	var bits := [["CREDITS", Career.fmt(Career.credits), UIStyle.GREEN],
 		["HOLD", "%d / %d T" % [Career.cargo_used(), Career.cargo_capacity], UIStyle.GREEN]]
 	var job_t := 0
@@ -565,13 +625,30 @@ func _draw_ledger(x0: float, y: float, a: float) -> void:
 		bits.append(["LOAN", "PAID", UIStyle.GREEN])
 	if Career.friend_with_you():
 		bits.append(["WITH ME", str(Career.friend["name"]).to_upper(), WHITE])
+	# Too wide for the page: tighter gaps, then a smaller size.
+	var sz := 24
+	var gap := 30.0
+	for tries in 4:
+		var w := 0.0
+		for b in bits:
+			if b[0] != "":
+				w += Data.font_talk.get_string_size(b[0] + " ", HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x
+			else:
+				w -= gap * 0.4
+			w += Data.font_talk.get_string_size(b[1], HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x + gap
+		if x0 + w - gap <= rx:
+			break
+		if gap > 18.0:
+			gap = 18.0
+		else:
+			sz -= 2
 	var x := x0
 	for b in bits:
 		if b[0] != "":
-			x += _t(Vector2(x, y), b[0] + " ", 24, Color(DIM, a))
+			x += _t(Vector2(x, y), b[0] + " ", sz, Color(DIM, a))
 		else:
-			x -= 18.0
-		x += _t(Vector2(x, y), b[1], 24, Color(b[2], a)) + 30.0
+			x -= gap * 0.4
+		x += _t(Vector2(x, y), b[1], sz, Color(b[2], a)) + gap
 
 
 ## Jobs: cyan cards on top, so the eye lands there first. Shut, a card is one
@@ -601,7 +678,7 @@ func _draw_jobs(x0: float, rx: float) -> void:
 		draw_rect(r.grow(3), Color(cy, (0.10 + (0.08 * pulse if c.get("offer", false) else 0.0)) * a), false, 4.0)
 		draw_rect(r, Color(cy, (0.95 if on else 0.6) * a), false, 1.5)
 		draw_rect(Rect2(r.position, Vector2(6, r.size.y)), Color(cy, a))
-		var hy := r.position.y + 32.0
+		var hy := r.position.y + (32.0 if open else r.size.y * 0.5 + 9.0)
 		var hx := r.position.x + 24.0
 		var hw := _t(Vector2(hx, hy), c["head"], 30, Color(WHITE, a), on)
 		if c.get("rush", false):
@@ -629,7 +706,10 @@ func _draw_jobs(x0: float, rx: float) -> void:
 			var f: Array = facts[k]
 			var yy := fy + int(k / 2) * 30.0
 			_t(Vector2(f[3], yy), f[0], 22, Color(DIM, a))
-			_t(Vector2(f[3] + 70.0, yy), f[1], 24, Color(f[2], a))
+			var fw: float = (mx - 16.0 if f[3] == lx else r.end.x - 20.0) - (f[3] + 70.0)
+			if k == 4:
+				fw = r.end.x - 20.0 - (f[3] + 70.0) - 330.0   # the verb sits bottom right
+			_t(Vector2(f[3] + 70.0, yy), UIStyle.fit(Data.font_talk, str(f[1]), 24, fw), 24, Color(f[2], a))
 		# The verb, bottom right: TAKE IT on an offer; where to go on a job you hold.
 		var by := fy + 60.0
 		if c.get("offer", false):
@@ -655,6 +735,8 @@ func _draw_jobs(x0: float, rx: float) -> void:
 					dcb.call()
 					_open_job = ""
 					_refresh()])
+	if _folded > 0:
+		_t(Vector2(x0 + 10, _fold_y), "+%d MORE JOB%s IN THE JOURNAL (J)" % [_folded, "" if _folded == 1 else "S"], 20, Color(cy, a * 0.7))
 	if not any:
 		_t(Vector2(x0, top + 58), "NO JOBS HERE. CHECK THE NOTICES.", 24, Color(OFF, a))
 
@@ -714,18 +796,24 @@ func _draw_market(x0: float, rx: float) -> void:
 			continue
 		var g: String = _items[i]["good"]
 		var ra := _flick(3 + gi)
-		var y := top + gi * ROW_H + ROW * 0.3
+		var y := top + gi * _row_h + ROW * 0.3
 		gi += 1
 		var on := _sel == i
 		if on:
-			draw_rect(Rect2(x0 - 14, y - 24, rx - x0 + 14, ROW_H - 2), Color(UIStyle.GOLD, 0.07 * ra))
+			draw_rect(Rect2(x0 - 14, y - 24, rx - x0 + 14, _row_h - 2), Color(UIStyle.GOLD, 0.07 * ra))
 		var col := UIStyle.GOLD if on else Color(WHITE, 0.85)
 		var nw := _t(Vector2(x0, y), str(Data.goods[g]["name"]).to_upper(), ROW, Color(col, ra), on)
-		if g == best_good:
-			_tracked(Vector2(x0 + 14 + nw, y - 2), "BEST RUN", 19, Color(UIStyle.GOLD, ra * (0.75 + 0.25 * sin(_age * 3.0))), 2.0)
 		var bp := Career.buy_price(station_id, g)
 		var sp := Career.sell_price(station_id, g)
 		var ptxt := Career.fmt(bp) if bp == sp else "%s / %s" % [Career.fmt(bp), Career.fmt(sp)]
+		if g == best_good:
+			# BEST RUN after the name, only where it clears the price; else BEST.
+			var room := c_price - Data.font_talk.get_string_size(ptxt, HORIZONTAL_ALIGNMENT_LEFT, -1, ROW).x - 14.0 - (x0 + 14.0 + nw)
+			var tag := "BEST RUN"
+			if _tracked_w(tag, 19, 2.0) > room:
+				tag = "BEST"
+			if _tracked_w(tag, 19, 2.0) <= room:
+				_tracked(Vector2(x0 + 14 + nw, y - 2), tag, 19, Color(UIStyle.GOLD, ra * (0.75 + 0.25 * sin(_age * 3.0))), 2.0)
 		# The price's colour says it: green surplus (cheap), red scarce (dear), white fair.
 		var f := float(Career.price(station_id, g)) / maxf(1.0, float(Data.goods[g]["base"]))
 		var pc: Color = UIStyle.GREEN if f < 0.9 else (RED if f > 1.1 else WHITE)
@@ -735,7 +823,7 @@ func _draw_market(x0: float, rx: float) -> void:
 		if best[0] == station_id:
 			_t(Vector2(c_take, y), "SELL HERE", 24, Color(UIStyle.GREEN, ra))
 		elif best[0] != "":
-			_t(Vector2(c_take, y), str(Data.stations[best[0]]["nick"]).to_upper(), 24, Color(BODY, ra))
+			_t(Vector2(c_take, y), UIStyle.fit(Data.font_talk, str(Data.stations[best[0]]["nick"]).to_upper(), 24, c_margin - c_take - 80.0), 24, Color(BODY, ra))
 			_t(Vector2(c_margin, y), "%s%s" % ["+" if m >= 0 else "", Career.fmt(m)], 24, Color(UIStyle.GREEN if m > 0 else RED, ra), false, true)
 		var owned: int = Career.cargo.get(g, 0)
 		# Under HOLD, right-aligned: yours in green, then cargo you're hauling for a
