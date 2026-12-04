@@ -119,6 +119,19 @@ static func apply_default_theme(font: Font) -> void:
 # --- Immediate-mode helpers for the HUD (drawn in _draw) -----------------------
 
 ## Points of a rectangle with its top-left and bottom-right corners cut.
+## Text cut to fit a width, ending in ".." when cut. Nothing on screen may run
+## into its neighbour (Vishnu 2026-12-04).
+static func fit(f: Font, s: String, sz: int, w: float) -> String:
+	if w <= 0.0:
+		return ""
+	if f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x <= w:
+		return s
+	var t := s
+	while t.length() > 1 and f.get_string_size(t.strip_edges() + "..", HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x > w:
+		t = t.substr(0, t.length() - 1)
+	return t.strip_edges() + ".."
+
+
 static func chamfer(r: Rect2, cut: float) -> PackedVector2Array:
 	var a := r.position
 	var b := r.end

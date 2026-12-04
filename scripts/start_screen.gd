@@ -297,7 +297,8 @@ func _show_register() -> void:
 	_set_menu_shown(false)
 	var m := NeonMenu.new()
 	m.title = "REGISTER"
-	m.cols = [0.0, 200.0, 330.0, 470.0]
+	m.width = 820.0
+	m.cols = [0.0, 250.0, 490.0, 715.0]
 	m.heads = ["PILOT", "RIG", "LAST BERTH", "DAY"]
 	m.num_cols = [3]
 	m.can_void = true
@@ -310,7 +311,7 @@ func _show_register() -> void:
 		careers.append_array(all.filter(func(c): return c["damaged"]))
 		m.set_rows(careers.map(func(c):
 			if c["damaged"]:
-				return {"cells": ["File %d" % c["slot"], "unreadable", "", ""], "off": true}
+				return {"cells": ["File %d" % c["slot"], "", "unreadable", ""], "off": true}
 			return {"cells": [c["pilot"], c["rig"], c["where"], str(c["day"])]}))
 	fill.call()
 	add_child(m)

@@ -80,8 +80,16 @@ func _process(delta: float) -> void:
 		queue_redraw()
 
 
+var width := 600.0   ## the menu's column, from the right edge
+
+
 func _left() -> float:
-	return size.x - 600.0
+	return size.x - width
+
+
+## Width a row may use, from the left edge to the screen's right margin.
+func _row_w() -> float:
+	return size.x - _left() - 50.0
 
 
 func _top() -> float:
@@ -304,14 +312,18 @@ func _draw() -> void:
 		if i == _armed:
 			var pulse := 0.75 + 0.25 * sin(_age * 9.0)
 			_glow(talk, Vector2(x0 - 26, y), ">", ROW_SIZE, RED, a)
-			_glow(talk, Vector2(x0, y), "VOID %s?   DEL AGAIN" % str(r["cells"][0]).to_upper(), ROW_SIZE, RED, a * pulse)
+			var tail := "?   DEL AGAIN"
+			var nm := UIStyle.fit(talk, str(r["cells"][0]).to_upper(), ROW_SIZE, _row_w() - talk.get_string_size("VOID " + tail, HORIZONTAL_ALIGNMENT_LEFT, -1, ROW_SIZE).x)
+			_glow(talk, Vector2(x0, y), "VOID %s%s" % [nm, tail], ROW_SIZE, RED, a * pulse)
 			continue
 		var pick := RED if r.get("danger", false) else UIStyle.GOLD
 		if on:
 			_glow(talk, Vector2(x0 - 26, y), ">", ROW_SIZE, pick, a)
 		var tint: Dictionary = r.get("tint", {})
 		for c in r["cells"].size():
-			var s := str(r["cells"][c]).to_upper()
+			# Each cell stops short of the next column (nothing overlaps).
+			var cw: float = (cols[c + 1] - cols[c] - 18.0) if c + 1 < cols.size() else _row_w() - cols[c]
+			var s := UIStyle.fit(talk, str(r["cells"][c]).to_upper(), ROW_SIZE, cw)
 			var col: Color = OFF if off else (UIStyle.GREEN if c in num_cols else (pick if on else WHITE))
 			if tint.has(c) and not off:
 				col = tint[c]
