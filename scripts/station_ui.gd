@@ -43,6 +43,7 @@ var _card_gap := CARD_GAP
 var _row_h := ROW_H
 var _folded := 0               ## shut cards that didn't fit: "+N MORE"
 var _fold_y := 0.0
+var _flash := ["", 9.0]        ## [job key, age]: a gold flash on the card you just took
 var _tab := "market"           ## "jobs" or "market": one at a time (Vishnu 2026-12-04, "super busy")
 var _tab_rects: Array = []     ## [Rect2, tab]
 var _dispatch_y := -1.0        ## the CHARTER DISPATCH label above this week's runs
@@ -121,6 +122,7 @@ func _set_tab(t: String) -> void:
 	_tab = t
 	_open_job = ""
 	_sel = 0
+	_age = 0.18   # the page flickers in again, the header stays lit
 	Sfx.play("tick", -10.0, 1.2)
 	_refresh()
 
@@ -129,6 +131,7 @@ func _process(delta: float) -> void:
 	if not visible:
 		return
 	_age += delta
+	_flash[1] += delta
 	for p in _pops:
 		p[3] += delta
 	_pops = _pops.filter(func(p): return p[3] < 1.8)
@@ -167,7 +170,7 @@ func _refresh() -> void:
 		var tight := mini(step, 2)
 		_card_h = [CARD_H, 40.0, 36.0][tight]
 		_card_gap = [CARD_GAP, 6.0, 4.0][tight]
-		_row_h = [ROW_H, 30.0, 27.0][tight]
+		_row_h = [ROW_H + 6.0, ROW_H, 27.0][tight]
 		fold = maxi(0, step - 2)
 		var hh := 0.0
 		var shut := 0      # held jobs, shut: these can fold (the journal lists them)
@@ -212,7 +215,7 @@ func _refresh() -> void:
 	_fold_y = y + 16.0
 	if _folded > 0:
 		y += 26.0
-	_market_y = (y + 46.0 + 30.0) if _tab == "jobs" else _jobs_top() + 112.0
+	_market_y = (y + 46.0 + 30.0) if _tab == "jobs" else _jobs_top() + 124.0
 	y = _market_y if _tab == "market" else y
 	for g in goods:
 		_items.append({"kind": "good", "good": g, "rect": Rect2(x0 - 30, y - _row_h * 0.5 - 6, rx - x0 + 30, _row_h)})
@@ -253,7 +256,7 @@ func _same(a: Dictionary, b: Dictionary) -> bool:
 
 
 func _jobs_top() -> float:
-	return 196.0
+	return 70.0
 
 
 func _charter_open() -> bool:
@@ -610,8 +613,8 @@ func _draw() -> void:
 	if art != "":
 		var frames := Art.frames("stations/" + art)
 		var tex: Texture2D = frames[int(_age * 6.0) % frames.size()] if not frames.is_empty() else null
-		draw_set_transform(Vector2(x0 * 0.47, size.y * 0.44), 0.0, Vector2.ONE)
-		Art.draw_fit(self, "stations/%s/00.png" % art, minf(x0 * 0.72, size.y * 0.5), Color(1, 1, 1, 0.92), tex)
+		draw_set_transform(Vector2(x0 * 0.45, size.y * 0.6), 0.0, Vector2.ONE)
+		Art.draw_fit(self, "stations/%s/00.png" % art, minf(x0 * 0.5, size.y * 0.34), Color(1, 1, 1, 0.92), tex)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	var fade_from := x0 - 300.0
 	for k in 30:
@@ -623,17 +626,20 @@ func _draw() -> void:
 
 	var a := _flick(0)
 	var rx := size.x - 60.0
-	# Header: the station's name, tracked white; the place and the day, dim.
-	var tw := _tracked(Vector2(x0, 84), str(st["nick"]).to_upper(), 34, Color(1, 1, 1, a), 9.0, Data.font_bold)
+	# Left: who this station is, then where you stand. The right is only the tab.
+	var lx := 70.0
+	var lw := x0 - 150.0
+	_tracked(Vector2(lx, 84), UIStyle.fit(Data.font_bold, str(st["nick"]).to_upper(), 34, lw), 34, Color(1, 1, 1, a), 9.0, Data.font_bold)
 	var meta := "%s     DAY %d     WK %d" % [str(st["name"]).to_upper(), int(Career.day) + 1, Career.week()]
-	var mw := _tracked_w(meta, 22, 3.0)
-	if x0 + tw + 40.0 > rx - mw:
-		# The official name would run into the station's: day and week only.
+	if _tracked_w(meta, 20, 3.0) > lw:
 		meta = "DAY %d     WK %d" % [int(Career.day) + 1, Career.week()]
-		mw = _tracked_w(meta, 22, 3.0)
-	_tracked(Vector2(rx - mw, 80), meta, 22, Color(DIM, a), 3.0)
-	draw_string(Data.font_talk, Vector2(x0, 118), UIStyle.fit(Data.font_talk, str(st["desc"]), 22, rx - x0), HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(BODY, a * 0.85))
-	_draw_ledger(x0, rx, 154, a)
+	_tracked(Vector2(lx, 118), meta, 20, Color(DIM, a), 3.0)
+	draw_multiline_string(Data.font_talk, Vector2(lx, 160), str(st["desc"]), HORIZONTAL_ALIGNMENT_LEFT, lw, 22, 3, Color(BODY, a * 0.85))
+	_draw_ledger(lx, lx + lw, 262, a)
+	# The right panel: a quiet frame so the tab stands alone.
+	var pr := Rect2(x0 - 34, _jobs_top() + 34, rx - x0 + 54, size.y - 92 - (_jobs_top() + 34))
+	draw_rect(pr, Color(1, 1, 1, 0.025 * a))
+	draw_rect(pr, Color(1, 1, 1, 0.07 * a), false, 1.0)
 
 	_draw_tabs(x0)
 	_draw_jobs(x0, rx)
@@ -646,47 +652,30 @@ func _draw() -> void:
 
 ## Your money and your hold, on one line under the header.
 func _draw_ledger(x0: float, rx: float, y: float, a: float) -> void:
-	var bits := [["CREDITS", Career.fmt(Career.credits), UIStyle.GREEN],
-		["HOLD", "%d / %d T" % [Career.cargo_used(), Career.cargo_capacity], UIStyle.GREEN]]
 	var job_t := 0
 	for k in Career.job_cargo:
 		job_t += int(Career.job_cargo[k])
-	if job_t > 0:
-		bits.append(["", "%d T JOB" % job_t, UIStyle.CYAN])
+	var cells := [["CREDITS", Career.fmt(Career.credits), UIStyle.GREEN, ""],
+		["HOLD", "%d / %d T" % [Career.cargo_used(), Career.cargo_capacity], UIStyle.GREEN, ("%d T JOB" % job_t) if job_t > 0 else ""]]
 	if Career.loan_balance > 0:
 		var days_left := int(Career.next_payment_day) - int(Career.day)
-		bits.append(["LOAN", Career.fmt(Career.loan_balance), RED])
-		bits.append(["DUE DAY %d" % (int(Career.next_payment_day) + 1), Career.fmt(mini(Data.LOAN_WEEKLY, Career.loan_balance)), RED if days_left <= 1 else UIStyle.GREEN])
+		cells.append(["LOAN", Career.fmt(Career.loan_balance), RED, ""])
+		cells.append(["DUE DAY %d" % (int(Career.next_payment_day) + 1), Career.fmt(mini(Data.LOAN_WEEKLY, Career.loan_balance)), RED if days_left <= 1 else UIStyle.GREEN, ""])
 		if Career.arrears > 0:
-			bits.append(["OVERDUE", Career.fmt(Career.arrears), RED])
+			cells.append(["OVERDUE", Career.fmt(Career.arrears), RED, ""])
 	else:
-		bits.append(["LOAN", "PAID", UIStyle.GREEN])
+		cells.append(["LOAN", "PAID", UIStyle.GREEN, ""])
 	if Career.friend_with_you():
-		bits.append(["WITH ME", str(Career.friend["name"]).to_upper(), WHITE])
-	# Too wide for the page: tighter gaps, then a smaller size.
-	var sz := 24
-	var gap := 30.0
-	for tries in 4:
-		var w := 0.0
-		for b in bits:
-			if b[0] != "":
-				w += Data.font_talk.get_string_size(b[0] + " ", HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x
-			else:
-				w -= gap * 0.4
-			w += Data.font_talk.get_string_size(b[1], HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x + gap
-		if x0 + w - gap <= rx:
-			break
-		if gap > 18.0:
-			gap = 18.0
-		else:
-			sz -= 2
-	var x := x0
-	for b in bits:
-		if b[0] != "":
-			x += _t(Vector2(x, y), b[0] + " ", sz, Color(DIM, a))
-		else:
-			x -= gap * 0.4
-		x += _t(Vector2(x, y), b[1], sz, Color(b[2], a)) + gap
+		cells.append(["WITH ME", str(Career.friend["name"]).to_upper(), WHITE, ""])
+	var cw := (rx - x0) / 2.0
+	for k in cells.size():
+		var c: Array = cells[k]
+		var cx := x0 + (k % 2) * cw
+		var cy := y + int(k / 2) * 62.0
+		_tracked(Vector2(cx, cy), c[0], 16, Color(DIM, a), 4.0)
+		var vw := _t(Vector2(cx, cy + 30), UIStyle.fit(Data.font_talk, c[1], 28, cw - 20.0), 28, Color(c[2], a))
+		if c[3] != "":
+			_t(Vector2(cx + vw + 14, cy + 30), UIStyle.fit(Data.font_talk, c[3], 22, cw - vw - 34.0), 22, Color(UIStyle.CYAN, a))
 
 
 ## Jobs: cyan cards on top, so the eye lands there first. Shut, a card is one
@@ -717,6 +706,10 @@ func _draw_jobs(x0: float, rx: float) -> void:
 		draw_rect(r.grow(3), Color(cy, (0.10 + (0.08 * pulse if c.get("offer", false) else 0.0)) * a), false, 4.0)
 		draw_rect(r, Color(cy, (0.95 if on else 0.6) * a), false, 1.5)
 		draw_rect(Rect2(r.position, Vector2(6, r.size.y)), Color(cy, a))
+		if c["key"] == _flash[0] and _flash[1] < 0.9:
+			var fk: float = 1.0 - _flash[1] / 0.9
+			draw_rect(r, Color(UIStyle.GOLD, 0.35 * fk * fk))
+			draw_rect(r.grow(2.0 + 10.0 * (1.0 - fk)), Color(UIStyle.GOLD, 0.6 * fk), false, 2.0)
 		var hy := r.position.y + (32.0 if open else r.size.y * 0.5 + 9.0)
 		var hx := r.position.x + 24.0
 		var hw := _t(Vector2(hx, hy), c["head"], 30, Color(WHITE, a), on)
@@ -759,6 +752,8 @@ func _draw_jobs(x0: float, rx: float) -> void:
 			_t(Vector2(br.position.x + 12, by), c["verb"], 28, Color(UIStyle.GOLD, a), true)
 			_card_btns.append([br, func():
 				c["cb"].call()
+				_flash = [c["key"], 0.0]
+				Sfx.play("stamp", -8.0)
 				_open_job = ""
 				_refresh()])
 		elif str(c.get("next", "")) != "":
@@ -784,19 +779,26 @@ func _draw_jobs(x0: float, rx: float) -> void:
 func _draw_tabs(x0: float) -> void:
 	_tab_rects.clear()
 	var a := _flick(1)
-	var x := x0
+	var x := x0 - 34.0
 	var y := _jobs_top() + 16.0
+	var base := _jobs_top() + 34.0   # the panel's top edge
 	for t in [["jobs", "JOBS", UIStyle.CYAN], ["market", "MARKET", WHITE]]:
 		var on: bool = _tab == t[0]
-		var w := _tracked(Vector2(x, y), t[1], 24, Color(t[2] if on else OFF, a), 7.0)
-		var r := Rect2(x - 8, y - 26, w + 16, 38)
+		var w := _tracked_w(t[1], 24, 7.0)
+		var r := Rect2(x, base - 50, w + 48, 50)
 		_tab_rects.append([r, t[0]])
+		var hot := r.has_point(get_local_mouse_position())
 		if on:
-			draw_rect(Rect2(x, y + 8, w - 7.0, 2), Color(t[2], a * 0.9))
-		elif r.has_point(get_local_mouse_position()):
-			draw_rect(Rect2(x, y + 8, w - 7.0, 1), Color(OFF, a))
-		x += w + 40.0
-	_t(Vector2(x + 10.0, y - 2), "TAB", 18, Color(UIStyle.GOLD, a * 0.7))
+			# The open tab joins the panel: same fill, no line under it.
+			draw_rect(r, Color(BG, 1.0))
+			draw_rect(r, Color(1, 1, 1, 0.025 * a))
+			draw_line(r.position, Vector2(r.end.x, r.position.y), Color(t[2], 0.9 * a), 2.0)
+			draw_line(r.position, Vector2(r.position.x, base), Color(1, 1, 1, 0.07 * a), 1.0)
+			draw_line(Vector2(r.end.x, r.position.y), Vector2(r.end.x, base), Color(1, 1, 1, 0.07 * a), 1.0)
+			draw_line(Vector2(r.position.x + 1, base), Vector2(r.end.x - 1, base), Color(BG, 1.0), 2.0)
+		_tracked(Vector2(x + 24, y), t[1], 24, Color(t[2] if on else (WHITE if hot else OFF), a), 7.0)
+		x += r.size.x + 6.0
+	_t(Vector2(x + 14.0, y - 2), "TAB", 18, Color(UIStyle.GOLD, a * 0.7))
 
 
 func _draw_market(x0: float, rx: float) -> void:
