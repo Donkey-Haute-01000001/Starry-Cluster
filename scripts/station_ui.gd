@@ -820,9 +820,8 @@ func _draw_market(x0: float, rx: float) -> void:
 	_t(Vector2(c_take, top - 26), "DESTINATION", 18, Color(OFF, a))
 	_t(Vector2(c_margin, top - 26), "PROFIT / T", 18, Color(OFF, a), false, true)
 	_t(Vector2(c_hold, top - 26), "HOLD", 18, Color(OFF, a), false, true)
-	# The best run from here: the biggest margin on anything you can buy.
-	var best_good := ""
-	var best_m := 0
+	# Where each good sells best, and the margin. No BEST RUN tag: the price
+	# colours do that work (Vishnu 2026-12-04, "too hand holdey").
 	var rows := {}
 	for g in Data.goods_order:
 		var bp := Career.buy_price(station_id, g)
@@ -831,9 +830,6 @@ func _draw_market(x0: float, rx: float) -> void:
 		var cost: int = int(Career.paid.get(g, bp)) if owned > 0 else bp
 		var m: int = int(best[1]) - cost if best[0] != "" and best[0] != station_id else 0
 		rows[g] = [best, m]
-		if m > best_m:
-			best_m = m
-			best_good = g
 	var gi := 0
 	for i in _items.size():
 		if _items[i]["kind"] != "good":
@@ -850,14 +846,6 @@ func _draw_market(x0: float, rx: float) -> void:
 		var bp := Career.buy_price(station_id, g)
 		var sp := Career.sell_price(station_id, g)
 		var ptxt := Career.fmt(bp) if bp == sp else "%s / %s" % [Career.fmt(bp), Career.fmt(sp)]
-		if g == best_good:
-			# BEST RUN after the name, only where it clears the price; else BEST.
-			var room := c_price - Data.font_talk.get_string_size(ptxt, HORIZONTAL_ALIGNMENT_LEFT, -1, ROW).x - 14.0 - (x0 + 14.0 + nw)
-			var tag := "BEST RUN"
-			if _tracked_w(tag, 19, 2.0) > room:
-				tag = "BEST"
-			if _tracked_w(tag, 19, 2.0) <= room:
-				_tracked(Vector2(x0 + 14 + nw, y - 2), tag, 19, Color(UIStyle.GOLD, ra * (0.75 + 0.25 * sin(_age * 3.0))), 2.0)
 		# The price's colour says it: green surplus (cheap), red scarce (dear), white fair.
 		var f := float(Career.price(station_id, g)) / maxf(1.0, float(Data.goods[g]["base"]))
 		var pc: Color = UIStyle.GREEN if f < 0.9 else (RED if f > 1.1 else WHITE)
