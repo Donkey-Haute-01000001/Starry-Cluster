@@ -1179,6 +1179,44 @@ func _shot(name: String) -> void:
 			get_viewport().get_texture().get_image().save_png("%s/%s.png" % [a.substr(8), name])
 
 
+## The job board (docs/design/job-board.md): every station posts 3-5 runs, cargo
+## follows makes -> wants, pay grows with jumps, the board holds all week, and
+## taking, delivering and dropping each do what the card says.
+func _board_checks() -> void:
+	var ok_count := true
+	var ok_rule := true
+	for sid in Data.stations:
+		var runs: Array = Career.board(sid)
+		ok_count = ok_count and runs.size() >= 3 and runs.size() <= 5
+		for r in runs:
+			if r["good"] != "":
+				ok_rule = ok_rule and r["good"] in Data.stations[sid]["makes"] and r["good"] in Data.stations[r["to"]]["wants"]
+			else:
+				ok_rule = ok_rule and r["fares"] > 0
+	Checks.check(ok_count, "board: every station posts 3-5 runs")
+	Checks.check(ok_rule, "board: cargo goes from what a station makes to where it's wanted")
+	Checks.check(Career.board("counter") == Career.board("counter"), "board: same runs all week")
+	var g: String = "parts"
+	var f := func(jn: int) -> float: return Data.goods[g]["base"] * Data.BOARD_VALUE + Data.BOARD_TON * (jn + 1)
+	Checks.check(f.call(2) > f.call(1) and f.call(1) > f.call(0), "board: pay grows with jumps")
+	# Take one at the Greenhouse, drop it: no pay, its value on the lien.
+	var runs: Array = Career.board("greenhouse")
+	var r: Dictionary = runs[0]
+	var loan0 := Career.loan_balance
+	var cash0 := Career.credits
+	var took := Career.take_board(r)
+	Checks.check(took and Career.board("greenhouse").size() == runs.size() - 1, "board: taking a run takes it off the board")
+	Career.drop_board(r["id"])
+	Checks.check(Career.loan_balance == loan0 + int(r["value"]) and Career.credits == cash0 and Career.jobs.all(func(j): return j["id"] != r["id"]), "board: dropping a run bills its value to the lien")
+	# Take another and deliver it.
+	if runs.size() > 1:
+		var r2: Dictionary = runs[1]
+		Career.take_board(r2)
+		var c0 := Career.credits
+		Career.on_dock(r2["to"])
+		Checks.check(Career.credits - c0 == r2["pay"], "board: delivery pays the card's pay")
+
+
 func _go(station: String) -> void:
 	player.position = Data.stations[station]["pos"] + Vector2(100, 0)
 	player.velocity = Vector2.ZERO
@@ -1790,7 +1828,8 @@ func _run_merchant_test() -> void:
 	undock()
 	await _wait(0.3)
 	_shot("m_greenhouse")
-	Career.day = 6.99
+	_board_checks()
+	Career.day = 6.999
 	await _wait(1.0)
 	print("[merchant] after week 1: credits=%d loan=%d" % [Career.credits, Career.loan_balance])
 	Checks.check(Career.loan_balance < loan_start, "week 1 payment taken")

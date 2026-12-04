@@ -1,6 +1,6 @@
 # Roadmap
 
-Updated 2026-11-26. Edit this file when something ships or a pick changes the plan.
+Updated 2026-12-04. Edit this file when something ships or a pick changes the plan.
 
 ## Done (Merchant opening, playable end to end on `dev`)
 
@@ -19,9 +19,12 @@ Updated 2026-11-26. Edit this file when something ships or a pick changes the pl
 - UI look redo in progress (`docs/design/ui-look.md`, signed): all neon, no paper. Done: Careers register, Pause, Settings, Controls (title + flight share `neon_settings.gd`), New career start picker, start files (opening types in neon, sign line, pink pen note), Form ID-1, Form NK-2, launch ID card, dispatch slip, ransom receipt, sector bulletin
 - Comms ticker, quiet HUD, neon text, VT323 dialogue
 - Real-recording sounds, Pink Bloom music
+- Job board (2026-12-04, `docs/design/job-board.md`): Charter Dispatch posts 3-5 runs per station each week (cargo makes -> wants, passengers on spare bunks, some RUSH), drop = value on the lien. Day is 3 min; loan 3,600/wk, wages x3
 - Playtest fixes (sister, 2026-11-26): pinned job line, named nav pips, Charlie walkthrough, story lines pause in a centre window, Charter briefing (`docs/design/briefing.md`), shield-break sound, Tallyman ambush readability, hold view (HUD strip + HOLD tab, I; `docs/design/hold.md`)
 
 ## Next (pick order with Vishnu)
+
+ES-playable gaps (2026-12-04): ~~1 job board~~, 2 shipyard + outfitter (crew quarters, barracks, luxury bunk room), 3 route plotting on the chart, 4 open play past the gate (Merchant League boards)
 
 1. **Merchant playtest**: Vishnu playing 2026-11-26 (`docs/playtest/merchant.md`). Crew v1 waits on it
 2. **Code split** right after the playtest notes, before Crew: `main.gd` and `data.gd` (see `docs/ARCHITECTURE.md`)

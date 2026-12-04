@@ -1,6 +1,6 @@
 # Job board
 
-Status: **all picks in, mock next** (Vishnu 2026-12-04: "this game has to be playable like Endless Sky." ES gap #1).
+Status: **signed and built 2026-12-04** (dev) (Vishnu 2026-12-04: "this game has to be playable like Endless Sky." ES gap #1).
 
 ## Problem
 
@@ -46,7 +46,14 @@ We lack: generated jobs, a refresh rule, a pay formula, abandon.
 4. ~~Abandon~~ **Picked: it goes on your bill** (Vishnu: "throwing away cargo has to be punished... they tack it onto your bill"). Drop at any station: no pay, and the cargo's value (or the fare, for passengers) goes on the lien. Paid off: taken from credits.
 5. ~~Who posts~~ **Picked: Charter Dispatch, everywhere.** Each card is a dispatch slip naming the shipper.
 
-All questions answered (2026-12-04). Next: mock, then Vishnu signs.
+All questions answered; mock signed 2026-12-04.
+
+## As built
+
+- Pay per ton = good's base x 0.5 + 20 x (jumps + 1); x1.25 touching Marcellus; fares 150 x (jumps + 1); rush x1.5, window half a day per leg. Constants `Data.BOARD_*`.
+- Light freighter: 4 bunks, 1 crew.
+- Station page: CHARTER DISPATCH on the JOBS line (runs, best pay, OPEN); open, runs list as inset cards and the market steps aside. Held run: DROP IT shows the lien cost.
+- Nothing overlaps: cards and rows tighten when the page is full, then held jobs fold into "+N MORE JOBS IN THE JOURNAL (J)". Text cut with ".." (`UIStyle.fit`).
 
 ## Later (not this build)
 
