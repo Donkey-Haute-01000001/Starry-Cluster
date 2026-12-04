@@ -1270,7 +1270,7 @@ func _draw_job_pins(vp: Vector2) -> void:
 	var cy := UIStyle.CYAN
 	var y := 112.0 + 40.0 * clampf(_slip_k * 2.0, 0.0, 1.0)   # under the dispatch slip while it shows
 	for j in Career.jobs:
-		var head := ("%s TO %s" % [Data.goods[j["good"]]["name"], Data.stations[j["to"]]["nick"]]).to_upper()
+		var head := ("%s TO %s" % [Career.job_load(j), Data.stations[j["to"]]["nick"]]).to_upper()
 		var nxt := ("DELIVER AT %s" % Data.stations[j["to"]]["nick"] if j["loaded"] else "PICK UP AT %s" % Data.stations[j["from"]]["nick"]).to_upper()
 		var pay := Career.fmt(j["pay"]) + " CR"
 		var hw := f.get_string_size(head, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x

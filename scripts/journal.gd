@@ -310,7 +310,7 @@ func _job_entries() -> Array:
 		if j["id"] == "starter_water":
 			continue
 		out.append([j["title"], "%s cr" % _num(j["pay"]), false, {
-			"desc": "%d t of %s from %s to %s. Pays %s cr on delivery." % [j["tons"], Data.goods[j["good"]]["name"].to_lower(), Data.stations[j["from"]]["nick"], Data.stations[j["to"]]["nick"], _num(j["pay"])],
+			"desc": "%s from %s to %s. Pays %s cr on delivery." % [("%d t of %s" % [j["tons"], Career.job_load(j).to_lower()]) if j["tons"] > 0 else Career.job_load(j), Data.stations[j["from"]]["nick"], Data.stations[j["to"]]["nick"], _num(j["pay"])],
 			"steps": [["Load at %s" % Data.stations[j["from"]]["nick"], j["loaded"]], ["Deliver to %s" % Data.stations[j["to"]]["nick"], false]]}])
 	# Active first, then done.
 	var active := out.filter(func(e): return not e[2])

@@ -155,7 +155,7 @@ var hulls := {
 		"name": "Light Freighter", "sprite": "cargo", "role": "freighter",
 		"hull": 520.0, "shields": 260.0, "shield_regen": 18.0, "regen_delay": 3.0,
 		"accel": 210.0, "side_thrust": 0.25, "reverse_thrust": 0.3, "max_speed": 290.0, "turn": 110.0, "radius": 24.0,
-		"energy": 200.0, "energy_regen": 40.0, "cargo": 40,
+		"energy": 200.0, "energy_regen": 40.0, "cargo": 40, "bunks": 4, "crew": 1,
 		"color": Color(0.62, 0.6, 0.52), "accent": Color(1.0, 0.75, 0.35),
 		"shape": [Vector2(26, -8), Vector2(26, 8), Vector2(18, 13), Vector2(-20, 13),
 			Vector2(-26, 9), Vector2(-26, -9), Vector2(-20, -13), Vector2(18, -13)],
@@ -709,6 +709,13 @@ var shady := {
 }
 const START_CREDITS := 2000
 const SECONDS_PER_DAY := 60.0
+## The job board (docs/design/job-board.md): Charter Dispatch posts 3-5 runs per
+## station each week. Pay = tons x (BOARD_TON + base x BOARD_VALUE) x (jumps + 1).
+const BOARD_TON := 15.0
+const BOARD_VALUE := 0.1
+const BOARD_FARE := 150      ## per passenger, per (jumps + 1)
+const BOARD_BELT := 1.5      ## runs that touch Marcellus
+const BOARD_RUSH := 1.5      ## rush pay, if you make it in time
 
 
 # --- The old friend: Desmond "Dez" Okafor ---------------------------------------

@@ -470,6 +470,126 @@ func sell(station: String, good: String, tons: int) -> int:
 	return tons
 
 
+# --- The job board (docs/design/job-board.md) ----------------------------------
+
+## Jumps between two systems (breadth-first over the rifts).
+func jumps_between(a: String, b: String) -> int:
+	if a == b:
+		return 0
+	var seen := {a: 0}
+	var q := [a]
+	while not q.is_empty():
+		var s: String = q.pop_front()
+		for j in Data.systems[s].get("jumps", []):
+			var t: String = j["to"]
+			if Data.systems.has(t) and not seen.has(t):
+				seen[t] = seen[s] + 1
+				if t == b:
+					return seen[t]
+				q.append(t)
+	return 99
+
+
+## What a job carries, by name: a good, or passengers.
+func job_load(j: Dictionary) -> String:
+	if int(j.get("fares", 0)) > 0:
+		return "%d passenger%s" % [j["fares"], "" if j["fares"] == 1 else "s"]
+	return str(Data.goods[j["good"]]["name"])
+
+
+## Spare bunks: the hull's bunks less the crew it needs and fares aboard.
+func bunks_free() -> int:
+	var h: Dictionary = Data.hulls["light_freighter"]
+	var n: int = int(h.get("bunks", 0)) - int(h.get("crew", 1))
+	for j in jobs:
+		n -= int(j.get("fares", 0))
+	return n
+
+
+## This week's Charter Dispatch runs from a station: 3-5, the same all week.
+## Cargo is something the station makes, going where it's wanted.
+func board(station: String) -> Array:
+	var st: Dictionary = Data.stations[station]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(station + ":" + str(week()))
+	var picks: Array = []
+	for g in st["makes"]:
+		for to in Data.stations:
+			if to != station and g in Data.stations[to]["wants"]:
+				picks.append(["cargo", g, to])
+	for to in Data.stations:
+		if Data.stations[to]["system"] != st["system"]:
+			picks.append(["fares", "", to])
+	var out: Array = []
+	var n := 3 + rng.randi() % 3
+	var taken: Array = flags.get("board_taken", [])
+	for i in n:
+		var p: Array = picks[rng.randi() % picks.size()]
+		var to: String = p[2]
+		var jn := jumps_between(st["system"], Data.stations[to]["system"])
+		var belt: bool = st["system"] == "marcellus" or Data.stations[to]["system"] == "marcellus"
+		var mult: float = (jn + 1) * (Data.BOARD_BELT if belt else 1.0)
+		var j := {"id": "board_%s_%d_%d" % [station, week(), i], "board": true, "from": station, "to": to,
+			"jumps": jn, "belt": belt, "rush": rng.randf() < 0.25, "loaded": true}
+		if p[0] == "cargo":
+			var g: String = p[1]
+			j["good"] = g
+			j["tons"] = [6, 8, 10, 12, 15, 20, 25][rng.randi() % 7]
+			j["value"] = j["tons"] * int(Data.goods[g]["base"])
+			j["base_pay"] = int(round(j["tons"] * (Data.BOARD_TON + Data.goods[g]["base"] * Data.BOARD_VALUE) * mult / 50.0)) * 50
+		else:
+			j["good"] = ""
+			j["tons"] = 0
+			j["fares"] = 1 + rng.randi() % 3
+			j["base_pay"] = int(round(j["fares"] * Data.BOARD_FARE * mult / 50.0)) * 50
+			j["value"] = j["base_pay"]
+		j["title"] = "%s to %s" % [job_load(j), Data.stations[to]["nick"]]
+		j["pay"] = int(round(j["base_pay"] * (Data.BOARD_RUSH if j["rush"] else 1.0) / 50.0)) * 50
+		# Rush: a day per jump, plus one. Late still pays base (never fails).
+		j["rush_days"] = jn + 1
+		if not j["id"] in taken:
+			out.append(j)
+	return out
+
+
+func take_board(j: Dictionary) -> bool:
+	if j["tons"] > cargo_free():
+		say("Dock crew", "%d tons won't fit, captain. Make room." % j["tons"], true)
+		return false
+	if int(j.get("fares", 0)) > bunks_free():
+		say("Dock crew", "Not enough bunks for %d, captain." % j["fares"], true)
+		return false
+	var t: Array = flags.get("board_taken", [])
+	t.append(j["id"])
+	flags["board_taken"] = t
+	var k := j.duplicate()
+	if k["rush"]:
+		k["due_day"] = day + k["rush_days"]
+	jobs.append(k)
+	if k["good"] != "":
+		job_cargo[k["good"]] = job_cargo.get(k["good"], 0) + k["tons"]
+	changed.emit()
+	return true
+
+
+## Drop a board run while docked: no pay, and the Charter bills the cargo's
+## value (or the fare) onto the lien. Paid off: it comes out of credits.
+func drop_board(id: String) -> void:
+	for j in jobs.duplicate():
+		if j["id"] != id:
+			continue
+		jobs.erase(j)
+		if j["good"] != "":
+			job_cargo[j["good"]] -= j["tons"]
+			if job_cargo[j["good"]] <= 0:
+				job_cargo.erase(j["good"])
+		if loan_balance > 0:
+			loan_balance += j["value"]
+		else:
+			credits -= j["value"]
+	changed.emit()
+
+
 # --- Jobs and the opening -----------------------------------------------------
 
 ## Charlie's hail on your first launch: the starter run.
@@ -508,10 +628,12 @@ func on_dock(station: String) -> void:
 				say("Charlie", Data.charlie["walk_loaded"])
 				_set_objective("Water to the Greenhouse, in Tiberine. Spare room? Buy parts at the Bones.", "greenhouse")
 		elif j["to"] == station and j["loaded"]:
-			job_cargo[j["good"]] -= j["tons"]
-			if job_cargo[j["good"]] <= 0:
-				job_cargo.erase(j["good"])
-			credits += j["pay"]
+			if j["good"] != "":
+				job_cargo[j["good"]] -= j["tons"]
+				if job_cargo[j["good"]] <= 0:
+					job_cargo.erase(j["good"])
+			var late: bool = j.get("rush", false) and day > float(j.get("due_day", 0.0))
+			credits += j["base_pay"] if late else j["pay"]
 			jobs.erase(j)
 			if j["id"] == "shady":
 				flags["shady_done"] = int(flags.get("shady_done", 0)) + 1

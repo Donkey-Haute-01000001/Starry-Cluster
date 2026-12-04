@@ -1688,6 +1688,31 @@ func _run_merchant_test() -> void:
 					await _wait(0.3)
 					station_ui._open_notice(station_ui._notices()[int(bits[2])])
 					await _wait(0.6)
+				elif what.begins_with("board_") or what.begins_with("held_"):
+					# board_<station>: Charter Dispatch open, a run open. held_<station>:
+					# a run you hold, open, with DROP IT.
+					Career.flags["starter_done"] = true
+					Career.flags["met_charlie"] = true
+					var bsid := what.split("_")[1]
+					if what.begins_with("held_"):
+						for src in ["saltgate", "greenhouse", "four", "drip"]:
+							for r in Career.board(src):
+								if Career.jobs.size() < 3 and (r["tons"] > 0) == (Career.jobs.size() == 1):
+									Career.take_board(r)
+					_go(bsid)
+					await _wait(0.5)
+					if what.begins_with("board_"):
+						station_ui._board_open = true
+						var bc: Array = station_ui._job_cards()
+						for c in bc:
+							if c.get("rush", false) and c.get("offer", false):
+								station_ui._open_job = c["key"]
+						if station_ui._open_job == "":
+							station_ui._open_job = bc[-1]["key"]
+					else:
+						station_ui._open_job = Career.jobs[-1]["id"]
+					station_ui._refresh()
+					await _wait(0.4)
 				elif what.begins_with("jobs_"):
 					# jobs_<station>: the station page with a job held, an offer open, a sale's pop.
 					Career.flags["franz_met"] = true

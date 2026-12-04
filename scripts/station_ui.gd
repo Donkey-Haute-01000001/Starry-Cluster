@@ -38,6 +38,7 @@ var _hint_rects: Array = []
 var _sub_rects: Array = []     ## [Rect2, dir, tons] for SELL ALL / FILL HOLD on the picked good
 var _card_btns: Array = []     ## [Rect2, Callable]: the open job card's verb
 var _open_job := ""            ## the job card opened by a click
+var _board_open := false       ## Charter Dispatch list shown (the market steps aside)
 var _market_y := 0.0
 var _pop_x := 0.0
 var _acts_y := 0.0
@@ -82,6 +83,7 @@ func open(id: String) -> void:
 	_sel = 0
 	_age = 0.0
 	_open_job = ""
+	_board_open = false
 	_pops.clear()
 	visible = true
 	Sfx.play("neon", -12.0)
@@ -116,12 +118,17 @@ func _refresh() -> void:
 	# Jobs first: a card each, the most important thing on the page.
 	var y := _jobs_top() + 30.0
 	for c in _job_cards():
+		if c.get("dispatch", false):
+			# Charter Dispatch rides the JOBS label line: no height of its own.
+			_items.append({"kind": "job", "card": c, "rect": Rect2(x0 + 100, _jobs_top() - 6, rx - x0 - 100, 30)})
+			continue
 		var h := CARD_OPEN_H if c["key"] == _open_job else CARD_H
-		_items.append({"kind": "job", "card": c, "rect": Rect2(x0 - 14, y, rx - x0 + 14, h)})
+		var inset := 28.0 if c.get("offer", false) and str(c["key"]).begins_with("board_") else 0.0
+		_items.append({"kind": "job", "card": c, "rect": Rect2(x0 - 14 + inset, y, rx - x0 + 14 - inset, h)})
 		y += h + CARD_GAP
 	_market_y = y + 46.0 + 30.0
 	y = _market_y
-	for g in Data.goods_order:
+	for g in ([] if _board_open else Data.goods_order):
 		_items.append({"kind": "good", "good": g, "rect": Rect2(x0 - 30, y - ROW_H * 0.5 - 6, rx - x0 + 30, ROW_H)})
 		y += ROW_H
 	# One line under the market: the Charter account, then the notices.
@@ -187,6 +194,9 @@ func _place_name(sid: String) -> String:
 func _job_cards() -> Array:
 	var out := []
 	for j in Career.jobs:
+		if j.get("board", false):
+			out.append(_board_card(j, false))
+			continue
 		var g: String = Data.goods[j["good"]]["name"]
 		var c := {"key": j["id"], "head": ("%s TO %s" % [g, Data.stations[j["to"]]["nick"]]).to_upper(),
 			"next": ("DELIVER AT %s" % Data.stations[j["to"]]["nick"]) if j["loaded"] else ("PICK UP AT %s" % Data.stations[j["from"]]["nick"]),
@@ -199,7 +209,46 @@ func _job_cards() -> Array:
 	for n in _notices():
 		if n.has("job"):
 			out.append(n["job"])
+	# Charter Dispatch: one row, shut; open, this week's runs as cards.
+	var runs: Array = Career.board(station_id) if Career.flags.get("starter_done", false) else []
+	if not runs.is_empty():
+		var best := 0
+		for r in runs:
+			best = maxi(best, int(r["pay"]))
+		out.append({"key": "dispatch", "dispatch": true, "head": "CHARTER DISPATCH",
+			"next": "%d RUNS THIS WEEK" % runs.size(), "pay": "UP TO " + Career.fmt(best)})
+		if _board_open:
+			for r in runs:
+				out.append(_board_card(r, true))
 	return out
+
+
+## A Charter Dispatch run as a card: the five facts. Held, its verb is DROP IT.
+func _board_card(j: Dictionary, offer: bool) -> Dictionary:
+	var to: Dictionary = Data.stations[j["to"]]
+	var what: String = ("%d T %s" % [j["tons"], Career.job_load(j)]) if j["tons"] > 0 else Career.job_load(j)
+	var tags := "%d JUMP%s" % [j["jumps"], "" if j["jumps"] == 1 else "S"] if j["jumps"] > 0 else "IN SYSTEM"
+	var c := {"key": j["id"], "head": ("%s TO %s" % [Career.job_load(j), to["nick"]]).to_upper(),
+		"what": what.to_upper(), "where": "%s TO %s" % [str(Data.stations[j["from"]]["nick"]).to_upper(), _place_name(j["to"])],
+		"pay": Career.fmt(j["pay"]), "pays": "ON DELIVERY", "when": "NO DEADLINE",
+		"risk": "BELT RAIDERS" if j["belt"] else "NONE", "risk_col": RED if j["belt"] else UIStyle.GREEN,
+		"rush": j["rush"], "offer": offer}
+	if j["rush"]:
+		c["pays"] = "IF FAST, %s LATE" % Career.fmt(j["base_pay"])
+		c["when"] = "RUSH"
+	if offer:
+		c["next"] = ("%d T   " % j["tons"] if j["tons"] > 0 else "") + tags
+		c["verb"] = "TAKE IT"
+		c["cb"] = func():
+			Sfx.play("tick")
+			Career.take_board(j)
+	else:
+		c["next"] = "DELIVER AT %s" % to["nick"]
+		c["drop"] = "DROP IT: %s ON YOUR %s" % [Career.fmt(j["value"]), "LIEN" if Career.loan_balance > 0 else "ACCOUNT"]
+		c["drop_cb"] = func():
+			Sfx.play("stamp", -6.0)
+			Career.drop_board(j["id"])
+	return c
 
 
 ## The station's notices: each a row that opens as a neon file.
@@ -376,7 +425,11 @@ func _act() -> void:
 	if it["kind"] == "job":
 		# Open the card, or shut it.
 		var k: String = it["card"]["key"]
-		_open_job = "" if _open_job == k else k
+		if k == "dispatch":
+			_board_open = not _board_open
+			_open_job = ""
+		else:
+			_open_job = "" if _open_job == k else k
 		Sfx.play("tick", -10.0, 1.2)
 		_refresh()
 		return
@@ -540,6 +593,9 @@ func _draw_jobs(x0: float, rx: float) -> void:
 		var on := i == _sel
 		var open: bool = c["key"] == _open_job
 		var pulse := 0.5 + 0.5 * sin(_age * 3.0)
+		if c.get("dispatch", false):
+			_draw_dispatch(c, r, on, a)
+			continue
 		# The frame: a glow, a cyan edge, a bar down the left.
 		draw_rect(r, Color(cy, 0.06 if not on else 0.11))
 		draw_rect(r.grow(3), Color(cy, (0.10 + (0.08 * pulse if c.get("offer", false) else 0.0)) * a), false, 4.0)
@@ -548,7 +604,12 @@ func _draw_jobs(x0: float, rx: float) -> void:
 		var hy := r.position.y + 32.0
 		var hx := r.position.x + 24.0
 		var hw := _t(Vector2(hx, hy), c["head"], 30, Color(WHITE, a), on)
-		if c.get("offer", false):
+		if c.get("rush", false):
+			hw += _tracked(Vector2(hx + hw + 18, hy - 4), "RUSH", 18, Color(RED, a), 3.0) + 18.0
+		if c.get("offer", false) and str(c["key"]).begins_with("board_"):
+			if not open:
+				_t(Vector2(hx + hw + 18, hy - 2), str(c["next"]), 22, Color(cy, a * 0.85))
+		elif c.get("offer", false):
 			_tracked(Vector2(hx + hw + 18, hy - 4), "NEW", 18, Color(UIStyle.GOLD, a * (0.55 + 0.45 * pulse)), 3.0)
 		elif str(c.get("next", "")) != "" and not open:
 			_t(Vector2(hx + hw + 18, hy - 2), str(c["next"]).to_upper(), 22, Color(cy, a * 0.85))
@@ -560,7 +621,7 @@ func _draw_jobs(x0: float, rx: float) -> void:
 		var fy := hy + 38.0
 		var lx := hx
 		var vx := hx + 70.0
-		var mx := r.position.x + r.size.x * 0.5
+		var mx := r.position.x + r.size.x * 0.44
 		var facts := [["WHAT", c["what"], WHITE, lx], ["WHERE", c["where"], WHITE, mx],
 			["PAY", c["pay"] + " " + c["pays"], UIStyle.GREEN, lx], ["BY", c["when"], WHITE, mx],
 			["RISK", c["risk"], c.get("risk_col", WHITE), lx]]
@@ -582,14 +643,42 @@ func _draw_jobs(x0: float, rx: float) -> void:
 				_open_job = ""
 				_refresh()])
 		elif str(c.get("next", "")) != "":
-			_t(Vector2(pr, by), str(c["next"]).to_upper(), 26, Color(cy, a), true, true)
+			var nw := _t(Vector2(pr, by), str(c["next"]).to_upper(), 26, Color(cy, a), true, true)
+			if c.has("drop"):
+				var dw := Data.font_talk.get_string_size(c["drop"], HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
+				var dr := Rect2(pr - nw - 40 - dw - 20, by - 24, dw + 20, 32)
+				draw_rect(dr, Color(RED, 0.10 * a))
+				draw_rect(dr, Color(RED, 0.8 * a), false, 1.5)
+				_t(Vector2(dr.position.x + 10, by - 2), c["drop"], 22, Color(RED, a))
+				var dcb: Callable = c["drop_cb"]
+				_card_btns.append([dr, func():
+					dcb.call()
+					_open_job = ""
+					_refresh()])
 	if not any:
 		_t(Vector2(x0, top + 58), "NO JOBS HERE. CHECK THE NOTICES.", 24, Color(OFF, a))
+
+
+## Charter Dispatch on the JOBS label line: this week's runs, best pay, OPEN.
+func _draw_dispatch(c: Dictionary, r: Rect2, on: bool, a: float) -> void:
+	var cy := UIStyle.CYAN
+	if on:
+		draw_rect(r, Color(cy, 0.10 * a))
+	var dy := r.position.y + 22.0
+	var dx := r.position.x + 12.0
+	dx += _tracked(Vector2(dx, dy), c["head"], 20, Color(cy, a), 5.0) + 18.0
+	dx += _t(Vector2(dx, dy), c["next"], 20, Color(WHITE, a * 0.8)) + 18.0
+	_t(Vector2(dx, dy), c["pay"] + " CR", 20, Color(UIStyle.GREEN, a * 0.9))
+	_t(Vector2(r.end.x - 20.0, dy), "CLOSE" if _board_open else "OPEN", 20, Color(UIStyle.GOLD if on else cy, a * 0.9), false, true)
 
 
 func _draw_market(x0: float, rx: float) -> void:
 	var a := _flick(2)
 	var top := _market_y
+	if _board_open:
+		_tracked(Vector2(x0, top - 54), "MARKET", SEC, Color(OFF, a), 7.0)
+		_t(Vector2(x0 + 150.0, top - 52), "CLOSE DISPATCH TO TRADE", 20, Color(OFF, a))
+		return
 	_tracked(Vector2(x0, top - 54), "MARKET", SEC, Color(DIM, a), 7.0)
 	var trader: bool = Career.friend_with_you() and Career.friend["role"] == "trader"
 	var c_price := x0 + 290.0
