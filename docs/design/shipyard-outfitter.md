@@ -1,0 +1,59 @@
+# Shipyard and outfitter
+
+Status: **draft spec, not signed** (ES gap #2, started 2026-12-04).
+
+## Problem
+
+You fly the Charter rig forever. Credits pile up with nothing to spend them on but the loan.
+ES's loop is: run cargo, profit, **buy a bigger hold, bigger guns, a bigger ship.** We have no shipyard, no outfitter, no fitting.
+Today: hulls carry fixed mounts in `Data.hulls`; the rig is always `liened_rig`; docking repairs for free.
+
+## How others do it
+
+- **Endless Sky:** shipyard on some planets, outfitter on more; stock differs by place. Ship = outfit space with weapon and engine sub-limits, plus gun ports and turret mounts. Outfitter lists by category; a side panel shows the ship's space bars filling as you install. Sell back at full price for a short grace, then the value sinks (floor 25%). You keep a fleet; extra ships need crew. Where people bounce: dozens of outfits, reactor/heat/energy balancing.
+- **Starsector:** refit screen with one points pool (ordnance points). **Autofit**: pick a preset loadout ("variant") and the game fits it from what you own or can buy. Hover shows stats. This is the approachability answer.
+- **Escape Velocity Nova:** buying a ship trades in your old one automatically, with its outfits, for part of its value. One flagship, no fiddly swap.
+- **FTL** (approachability): a store with a handful of items, fixed slots per ship, every item does one thing you can feel.
+
+## Genre baseline
+
+Every game like this has:
+- Buy a ship, sell or trade in the old one
+- Buy, install and sell outfits; space limits shown as bars
+- Compare: the new number next to the current one, before you pay
+- Different stock at different stations
+- Ship preview (sprite) and a plain stat sheet
+- A refund for a mistake made a minute ago
+- Rename your ship
+
+We have: hulls with mounts, cargo and bunks, free repair on dock, station tabs (JOBS / MARKET / LOAN).
+We lack: all of the above. Also missing, flagged: **ship storage** (park a ship at a yard) and **escort fitting** (outfit Fay's or Mersham's ship). Both proposed as later.
+
+## Proposal (small)
+
+1. **Two new station tabs where they exist: SHIPS and FIT.** Same neon page, same keys. No new screen.
+2. **Fitting = ES space pools, cut down.** Each hull: outfit space, with a weapon and an engine sub-limit, and a count of gun mounts and turret mounts. Energy stays built-in (no reactors, no heat).
+3. **About 12 outfits, each one job you can feel:**
+   - Weapons: light turret, flak turret, pulse cannon (gun mounts only), ion launcher, torpedo rack.
+   - Engines (thrust only): small thruster, big thruster.
+   - Defence: shield booster, armour plate (hull + mass).
+   - Utility: cargo pod (+tons), crew quarters (+bunks), scanner. Armory, barracks, luxury bunk room wait for Crew v1 / boarding.
+4. **About 5 hulls for sale**, built from what we fly already: light freighter (the rig), salvage freighter, a bigger hauler, corvette, light gunboat. Freighters stay turrets only.
+5. **Readable comparison:** every stat shows current then new, green if better, red if worse. No word verdicts, no BEST tag.
+6. **Presets:** each hull lists 2-3 named loadouts (Starsector variants). One press fits the best you can afford. Hand fitting stays open for anyone who wants it.
+7. **Refund:** full price until you undock; after that a flat sell value.
+8. Tests: a `Checks.check()` that every hull's stock fit fits its own space, every preset fits, and buy-then-sell before undocking refunds in full.
+
+## Open questions (cards, one at a time)
+
+1. The liened rig: can you sell or trade it in while you owe the Charter?
+2. One ship at a time, or a fleet you own (who flies the second ship)?
+3. Which stations have a shipyard, which an outfitter, and what each stocks.
+4. The outfit list above: cut, add, rename.
+5. Hull list and prices against the 40,000 loan.
+6. Presets: named loadouts, or one AUTO-FIT button.
+7. Sell value after you undock.
+
+## Later (not this build)
+
+Ship storage at yards; fitting escorts' ships; armory, barracks, luxury bunk room (with Crew v1 and fares); paid repair; repaint (parked low-prio).
