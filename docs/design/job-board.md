@@ -1,6 +1,6 @@
 # Job board
 
-Status: **draft, open questions on cards** (Vishnu 2026-12-04: "this game has to be playable like Endless Sky." ES gap #1).
+Status: **all picks in, mock next** (Vishnu 2026-12-04: "this game has to be playable like Endless Sky." ES gap #1).
 
 ## Problem
 
@@ -44,4 +44,10 @@ We lack: generated jobs, a refresh rule, a pay formula, abandon.
 3. ~~Deadlines~~ **Picked: some rush runs.** A few runs pay more, drop to base pay if late, never fail. Card says RUSH, no day count.
 **Clock (picked 2026-12-04):** one day = 3 min of flight (was 60 s), so a week = 21 min. Loan, wages and rush timing retuned after timing real runs.
 4. ~~Abandon~~ **Picked: it goes on your bill** (Vishnu: "throwing away cargo has to be punished... they tack it onto your bill"). Drop at any station: no pay, and the cargo's value (or the fare, for passengers) goes on the lien. Paid off: taken from credits.
-5. Who posts the runs (the voice on the card)?
+5. ~~Who posts~~ **Picked: Charter Dispatch, everywhere.** Each card is a dispatch slip naming the shipper.
+
+All questions answered (2026-12-04). Next: mock, then Vishnu signs.
+
+## Later (not this build)
+
+- **Merchant League boards** past the Wall: League stations post their own runs. Buying your way into the League = a possible positive Merchant endgame (Vishnu 2026-12-04, "maybe"). Goes with open play after the gate (ES gap #4).
