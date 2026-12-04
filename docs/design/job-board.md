@@ -42,5 +42,6 @@ We lack: generated jobs, a refresh rule, a pay formula, abandon.
 1. ~~Job types~~ **Picked: cargo + passengers.** Every hull gets bunks (crew needed + spare); spare bunks carry fares. Barracks and luxury bunk room outfits come with the outfitter. Crew affecting handling is a Crew mechanic, not this board.
 2. ~~Refresh~~ **Picked: weekly** (new runs when the week ticks over).
 3. ~~Deadlines~~ **Picked: some rush runs.** A few runs pay more, drop to base pay if late, never fail. Card says RUSH, no day count.
+**Clock (picked 2026-12-04):** one day = 3 min of flight (was 60 s), so a week = 21 min. Loan, wages and rush timing retuned after timing real runs.
 4. Abandon: free, or a cost?
 5. Who posts the runs (the voice on the card)?
