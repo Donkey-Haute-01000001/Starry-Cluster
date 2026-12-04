@@ -45,7 +45,7 @@ Each screen is mocked, shown, and built only after Vishnu OKs it.
 
 - The issuer in tracked white Big Shoulders, the form name and file number dim beneath.
 - Typed content in VT323 on the dark; neon words glow in their colours.
-- Numbers and terms green. Handwriting (pen notes, signatures) stays Nanum Pen, glowing pink like a sign in a window.
+- Numbers and terms green. Handwriting (pen notes, signatures) stays Nanum Pen, glowing pink like a sign in a window. The pink pen is your hand: its showpiece is the signature (Vishnu pick A, 2026-12-04): your name inked left to right on the loan line, a swash under it, never running into the margin note. Pink pen is not used for new UI labels.
 - One action row at the bottom (SIGN HERE, FILE IT), selected like any menu row.
 
 ## Copy rules (everywhere)

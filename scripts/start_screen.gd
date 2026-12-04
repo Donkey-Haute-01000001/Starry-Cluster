@@ -122,6 +122,12 @@ func _ready() -> void:
 		elif a.begins_with("--start-shot="):
 			_show_file.call_deferred(0, false)
 			_snapshot.call_deferred(a.substr(13))
+		elif a.begins_with("--signed-shot="):
+			# --signed-shot=PATH: the Merchant file, signed (the ink fully down).
+			(func():
+				_show_file(0, false)
+				_file.scrawl()).call_deferred()
+			_snapshot.call_deferred(a.substr(14))
 		elif a.begins_with("--id-shot="):
 			_show_identity.call_deferred()
 			_snapshot.call_deferred(a.substr(10))
@@ -591,8 +597,12 @@ func _show_file(i: int, animate := true) -> void:
 	if _file:
 		_file.queue_free()
 	_set_menu_shown(false)
+	# Your name is rolled now so you sign the loan with it (Form ID-1 can change it after).
+	if _pilot.is_empty():
+		_pilot = {"name": Data.pilot_names.pick_random(), "rig": Data.rig_names.pick_random(), "photo": randi() % Data.PILOT_PHOTOS}
 	var f := NeonFile.new()
 	f.start = Data.starts[i]
+	f.signer = str(_pilot["name"])
 	f.animate = animate
 	add_child(f)
 	_file = f
