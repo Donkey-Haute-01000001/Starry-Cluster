@@ -43,5 +43,5 @@ We lack: generated jobs, a refresh rule, a pay formula, abandon.
 2. ~~Refresh~~ **Picked: weekly** (new runs when the week ticks over).
 3. ~~Deadlines~~ **Picked: some rush runs.** A few runs pay more, drop to base pay if late, never fail. Card says RUSH, no day count.
 **Clock (picked 2026-12-04):** one day = 3 min of flight (was 60 s), so a week = 21 min. Loan, wages and rush timing retuned after timing real runs.
-4. Abandon: free, or a cost?
+4. ~~Abandon~~ **Picked: it goes on your bill** (Vishnu: "throwing away cargo has to be punished... they tack it onto your bill"). Drop at any station: no pay, and the cargo's value (or the fare, for passengers) goes on the lien. Paid off: taken from credits.
 5. Who posts the runs (the voice on the card)?
