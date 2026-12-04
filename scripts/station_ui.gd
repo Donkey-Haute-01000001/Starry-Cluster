@@ -1011,7 +1011,7 @@ func _draw_hints(x0: float) -> void:
 	if it.get("kind", "") == "job":
 		hs = [["CLICK", "CLOSE" if it["card"]["key"] == _open_job else "OPEN", Callable()], ["F", "UNDOCK", func(): main.undock()]]
 	elif it.get("kind", "") == "act":
-		hs = [["CLICK", "OPEN", Callable()], ["F", "UNDOCK", func(): main.undock()]]
+		hs = [["CLICK", "PAY" if _tab == "loan" else "OPEN", Callable()], ["F", "UNDOCK", func(): main.undock()]]
 	var total := 0.0
 	for h in hs:
 		total += f.get_string_size(h[0] + "  " + h[1], HORIZONTAL_ALIGNMENT_LEFT, -1, HINT).x + 40.0
