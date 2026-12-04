@@ -611,7 +611,7 @@ var briefing := {
 
 ## The Charter Company rig loan.
 const LOAN_TOTAL := 40000
-const LOAN_WEEKLY := 1200
+const LOAN_WEEKLY := 3600   ## x3 with the 3-minute day (2026-12-04): same pace per real minute
 const LOAN_INTEREST := 0.1   ## fraction of a missed payment added to the balance
 const REPO_FEE := 2500       ## Charter Recovery's fee when the cutter catches you
 const OBSTRUCTION_FEE := 2000 ## ...and when you drive it off
@@ -708,14 +708,16 @@ var shady := {
 	"tons": 6,
 }
 const START_CREDITS := 2000
-const SECONDS_PER_DAY := 60.0
+const SECONDS_PER_DAY := 180.0   ## 3 min (Vishnu 2026-12-04, was 60 s)
 ## The job board (docs/design/job-board.md): Charter Dispatch posts 3-5 runs per
-## station each week. Pay = tons x (BOARD_TON + base x BOARD_VALUE) x (jumps + 1).
-const BOARD_TON := 15.0
-const BOARD_VALUE := 0.1
+## station each week. Pay per ton = base x BOARD_VALUE + BOARD_TON x (jumps + 1):
+## a little over what trading the same tons would make, with no outlay.
+const BOARD_TON := 20.0
+const BOARD_VALUE := 0.5
 const BOARD_FARE := 150      ## per passenger, per (jumps + 1)
-const BOARD_BELT := 1.5      ## runs that touch Marcellus
+const BOARD_BELT := 1.25     ## runs that touch Marcellus
 const BOARD_RUSH := 1.5      ## rush pay, if you make it in time
+const BOARD_RUSH_DAYS := 0.5 ## rush window per leg (jumps + 1), in days
 
 
 # --- The old friend: Desmond "Dez" Okafor ---------------------------------------
@@ -878,11 +880,11 @@ var marine_lines := {
 
 ## Bar captains at Saltgate, hired on weekly contracts (script doc: Phaedra, Mersham).
 var captains := {
-	"fay": {"name": "Fay", "full": "Phaedra \"Fay\" Andreou", "hull": "fay_skiff", "ship": "skiff", "wage": 150, "temper": "hesitant",
+	"fay": {"name": "Fay", "full": "Phaedra \"Fay\" Andreou", "hull": "fay_skiff", "ship": "skiff", "wage": 450, "temper": "hesitant",
 		"pitch": "You're the one with the freighter? Hire me. I've loaded, fixed, flown and fueled every ship that's ever docked at Saltgate. I'm cheap, I learn fast, and I really, really want to see the gate.",
 		"hired": "You won't regret this! ...Probably!",
 		"note": "Cheap, eager, green. Flies a patched-up skiff."},
-	"mersham": {"name": "Mersham", "full": "Mersham Ali of Clan Karabey", "hull": "karabey_fighter", "ship": "lancer", "wage": 600, "ace": true, "temper": "presses",
+	"mersham": {"name": "Mersham", "full": "Mersham Ali of Clan Karabey", "hull": "karabey_fighter", "ship": "lancer", "wage": 1800, "ace": true, "temper": "presses",
 		"pitch": "You fly a hauler, and your escorts fly like cargo. I flew for Clan Karabey, until the court decided my clan backed the wrong prince. My price is high. My aim is better.",
 		"hired": "Point me at whoever's bothering you.",
 		"note": "Clan Karabey ace. Expensive. Flies point."},

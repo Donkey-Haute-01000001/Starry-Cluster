@@ -528,7 +528,7 @@ func board(station: String) -> Array:
 		var to: String = p[2]
 		var jn := jumps_between(st["system"], Data.stations[to]["system"])
 		var belt: bool = st["system"] == "marcellus" or Data.stations[to]["system"] == "marcellus"
-		var mult: float = (jn + 1) * (Data.BOARD_BELT if belt else 1.0)
+		var mult: float = (jn + 1) * (Data.BOARD_BELT if belt else 1.0)   # fares
 		var j := {"id": "board_%s_%d_%d" % [station, week(), i], "board": true, "from": station, "to": to,
 			"jumps": jn, "belt": belt, "rush": rng.randf() < 0.25, "loaded": true}
 		if p[0] == "cargo":
@@ -536,7 +536,8 @@ func board(station: String) -> Array:
 			j["good"] = g
 			j["tons"] = [6, 8, 10, 12, 15, 20, 25][rng.randi() % 7]
 			j["value"] = j["tons"] * int(Data.goods[g]["base"])
-			j["base_pay"] = int(round(j["tons"] * (Data.BOARD_TON + Data.goods[g]["base"] * Data.BOARD_VALUE) * mult / 50.0)) * 50
+			var per_t: float = Data.goods[g]["base"] * Data.BOARD_VALUE + Data.BOARD_TON * (jn + 1)
+			j["base_pay"] = int(round(j["tons"] * per_t * (Data.BOARD_BELT if belt else 1.0) / 50.0)) * 50
 		else:
 			j["good"] = ""
 			j["tons"] = 0
@@ -546,7 +547,7 @@ func board(station: String) -> Array:
 		j["title"] = "%s to %s" % [job_load(j), Data.stations[to]["nick"]]
 		j["pay"] = int(round(j["base_pay"] * (Data.BOARD_RUSH if j["rush"] else 1.0) / 50.0)) * 50
 		# Rush: a day per jump, plus one. Late still pays base (never fails).
-		j["rush_days"] = jn + 1
+		j["rush_days"] = (jn + 1) * Data.BOARD_RUSH_DAYS
 		if not j["id"] in taken:
 			out.append(j)
 	return out
@@ -559,7 +560,8 @@ func take_board(j: Dictionary) -> bool:
 	if int(j.get("fares", 0)) > bunks_free():
 		say("Dock crew", "Not enough bunks for %d, captain." % j["fares"], true)
 		return false
-	var t: Array = flags.get("board_taken", [])
+	var wk := "_%d_" % week()
+	var t: Array = (flags.get("board_taken", []) as Array).filter(func(x): return wk in str(x))
 	t.append(j["id"])
 	flags["board_taken"] = t
 	var k := j.duplicate()
@@ -568,8 +570,24 @@ func take_board(j: Dictionary) -> bool:
 	jobs.append(k)
 	if k["good"] != "":
 		job_cargo[k["good"]] = job_cargo.get(k["good"], 0) + k["tons"]
+	if objective.is_empty():
+		_set_objective("Deliver %s." % _lower_first(k["title"]), k["to"])
 	changed.emit()
 	return true
+
+
+## With the pinned job done, point at the next board run you hold.
+func _next_board_objective() -> void:
+	if not objective.is_empty():
+		return
+	for j in jobs:
+		if j.get("board", false):
+			_set_objective("Deliver %s." % _lower_first(j["title"]), j["to"])
+			return
+
+
+func _lower_first(t: String) -> String:
+	return t.substr(0, 1).to_lower() + t.substr(1)
 
 
 ## Drop a board run while docked: no pay, and the Charter bills the cargo's
@@ -587,6 +605,9 @@ func drop_board(id: String) -> void:
 			loan_balance += j["value"]
 		else:
 			credits -= j["value"]
+		if str(objective.get("text", "")) == "Deliver %s." % _lower_first(j["title"]):
+			_set_objective("", "")
+		_next_board_objective()
 	changed.emit()
 
 
@@ -634,6 +655,11 @@ func on_dock(station: String) -> void:
 					job_cargo.erase(j["good"])
 			var late: bool = j.get("rush", false) and day > float(j.get("due_day", 0.0))
 			credits += j["base_pay"] if late else j["pay"]
+			if j.get("board", false):
+				if str(objective.get("text", "")) == "Deliver %s." % _lower_first(j["title"]):
+					_set_objective("", "")
+				say("Dock crew", "%s delivered. %s cr%s." % [j["title"], fmt(j["base_pay"] if late else j["pay"]), ", late rate" if late else ""], true)
+				_next_board_objective()
 			jobs.erase(j)
 			if j["id"] == "shady":
 				flags["shady_done"] = int(flags.get("shady_done", 0)) + 1

@@ -304,7 +304,7 @@ func _job_entries() -> Array:
 			"steps": [["Take the bounty at the Dust", taken], ["Disable or destroy the Red Stork", killed], ["Collect at the Dust", paid]]}])
 	if _flag("bar_pitch"):
 		out.append(["Saltgate bar", "two captains looking for work", Career.crew.size() >= 2, {
-			"desc": "Fay (150 a week) and Mersham (600 a week) pitched you at the Saltgate bar. Weekly contracts.",
+			"desc": "Fay (%s a week) and Mersham (%s a week) pitched you at the Saltgate bar. Weekly contracts." % [_num(Data.captains["fay"]["wage"]), _num(Data.captains["mersham"]["wage"])],
 			"steps": [["Hire Fay", Career.crew.has("fay")], ["Hire Mersham", Career.crew.has("mersham")]]}])
 	for j in Career.jobs:
 		if j["id"] == "starter_water":
