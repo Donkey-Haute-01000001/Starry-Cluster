@@ -44,7 +44,6 @@ var _row_h := ROW_H
 var _folded := 0               ## shut cards that didn't fit: "+N MORE"
 var _fold_y := 0.0
 var _flash := ["", 9.0]        ## [job key, age]: a gold flash on the card you just took
-var left_style := "a"          ## look test: "a" neon, "b" dock sign
 var _tab := "market"           ## "jobs" or "market": one at a time (Vishnu 2026-12-04, "super busy")
 var _tab_rects: Array = []     ## [Rect2, tab]
 var _dispatch_y := -1.0        ## the CHARTER DISPATCH label above this week's runs
@@ -614,8 +613,8 @@ func _draw() -> void:
 	if art != "":
 		var frames := Art.frames("stations/" + art)
 		var tex: Texture2D = frames[int(_age * 6.0) % frames.size()] if not frames.is_empty() else null
-		draw_set_transform(Vector2(x0 * 0.45, size.y * 0.6), 0.0, Vector2.ONE)
-		Art.draw_fit(self, "stations/%s/00.png" % art, minf(x0 * 0.5, size.y * 0.34), Color(1, 1, 1, 0.92), tex)
+		draw_set_transform(Vector2(x0 * 0.45, size.y * 0.67), 0.0, Vector2.ONE)
+		Art.draw_fit(self, "stations/%s/00.png" % art, minf(x0 * 0.45, size.y * 0.27), Color(1, 1, 1, 0.92), tex)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	var fade_from := x0 - 300.0
 	for k in 30:
@@ -633,33 +632,22 @@ func _draw() -> void:
 	var sys: Dictionary = Data.systems[st["system"]]
 	var sec := str(sys.get("security", ""))
 	var sec_col: Color = UIStyle.GREEN if sec == "Core" else (RED if sec == "Rough" else (UIStyle.GOLD if sec == "Mid" else UIStyle.CYAN))
-	var dy := 0.0
-	if left_style == "b":
-		# Dock sign: the name stencilled like a hull mark, the note in pen.
-		_tracked(Vector2(lx, 92), UIStyle.fit(Data.font_stamp, str(st["nick"]).to_upper(), 52, lw), 52, Color(UIStyle.GOLD, a), 6.0, Data.font_stamp)
-		draw_rect(Rect2(lx, 108, lw, 2), Color(UIStyle.GOLD, 0.5 * a))
-		var sx := lx + _tracked(Vector2(lx, 136), str(st["name"]).to_upper(), 18, Color(DIM, a), 4.0) + 22.0
-		sx += _tracked(Vector2(sx, 136), str(sys["name"]).to_upper(), 18, Color(WHITE, a * 0.8), 4.0) + 22.0
-		_tracked(Vector2(sx, 136), sec.to_upper(), 18, Color(sec_col, a), 4.0)
-		var pink := Color(1.0, 0.43, 0.75)
-		for o in [Vector2(-1, 0), Vector2(1, 0), Vector2(0, -1), Vector2(0, 1)]:
-			draw_multiline_string(Data.font_hand, Vector2(lx, 180) + o * 2.0, str(st["desc"]), HORIZONTAL_ALIGNMENT_LEFT, lw, 30, 3, Color(pink, 0.12 * a))
-		draw_multiline_string(Data.font_hand, Vector2(lx, 180), str(st["desc"]), HORIZONTAL_ALIGNMENT_LEFT, lw, 30, 3, Color(pink, a))
-		dy = 14.0
-	else:
-		# Neon: the name lit, the place and how safe, the note with its world words lit.
-		var nm := UIStyle.fit(Data.font_bold, str(st["nick"]).to_upper(), 38, lw)
-		for k in 3:
-			_tracked(Vector2(lx, 86), nm, 38, Color(sec_col, 0.10 * a), 9.0, Data.font_bold)
-		_tracked(Vector2(lx, 86), nm, 38, Color(1, 1, 1, a), 9.0, Data.font_bold)
-		draw_rect(Rect2(lx, 100, 46, 3), Color(sec_col, a))
-		var sx := lx + _tracked(Vector2(lx, 132), str(sys["name"]).to_upper(), 20, Color(WHITE, a * 0.85), 4.0) + 20.0
-		sx += _tracked(Vector2(sx, 132), str(sys["nick"]).to_upper(), 20, Color(DIM, a), 4.0) + 20.0
-		_tracked(Vector2(sx, 132), sec.to_upper(), 20, Color(sec_col, a), 4.0)
-		_tracked(Vector2(lx, 158), str(st["name"]).to_upper(), 16, Color(OFF, a), 4.0)
-		Neon.draw(self, Data.font_talk, Vector2(lx, 176), Neon.parse(str(st["desc"])), lw, 22, BODY, a * 0.95, 1e9, false, 3)
-		dy = 30.0
-	_draw_ledger(lx, lx + lw, 270 + dy, a)
+	# Neon (Vishnu 2026-12-04): the name lit in the colour of whose territory this
+	# is, then who holds it and how safe, the place in the places colour, the note
+	# with its world words lit. Every word follows the neon rules.
+	var power := str(sys.get("power", "navy"))
+	var pc: Color = Neon.color(power)
+	var nm := UIStyle.fit(Data.font_bold, str(st["nick"]).to_upper(), 38, lw)
+	for k in 3:
+		_tracked(Vector2(lx, 86), nm, 38, Color(pc, 0.12 * a), 9.0, Data.font_bold)
+	_tracked(Vector2(lx, 86), nm, 38, Color(1, 1, 1, a), 9.0, Data.font_bold)
+	draw_rect(Rect2(lx, 100, 46, 3), Color(pc, a))
+	var sx := lx + _tracked(Vector2(lx, 132), "%s TERRITORY" % power.to_upper(), 20, Color(pc, a), 4.0) + 22.0
+	_tracked(Vector2(sx, 132), sec.to_upper(), 20, Color(sec_col, a), 4.0)
+	var px := lx + _tracked(Vector2(lx, 160), ("%s, %s" % [sys["name"], sys["nick"]]).to_upper(), 18, Color(Neon.color("places"), a), 4.0) + 22.0
+	_tracked(Vector2(px, 160), UIStyle.fit(Data.font_talk, str(st["name"]).to_upper(), 16, lx + lw - px), 16, Color(OFF, a), 4.0)
+	var dh := Neon.draw(self, Data.font_talk, Vector2(lx, 180), Neon.parse(str(st["desc"])), lw, 22, BODY, a * 0.95, 1e9, false, 3)
+	_draw_ledger(lx, lx + lw, 180.0 + dh + 50.0, a)
 	# The right panel: a quiet frame so the tab stands alone.
 	var pr := Rect2(x0 - 34, _jobs_top() + 34, rx - x0 + 54, size.y - 92 - (_jobs_top() + 34))
 	draw_rect(pr, Color(1, 1, 1, 0.025 * a))
@@ -756,7 +744,7 @@ func _draw_jobs(x0: float, rx: float) -> void:
 		var lx := hx
 		var vx := hx + 70.0
 		var mx := r.position.x + r.size.x * 0.44
-		var facts := [["WHAT", c["what"], WHITE, lx], ["WHERE", c["where"], WHITE, mx],
+		var facts := [["WHAT", c["what"], WHITE, lx], ["WHERE", c["where"], Neon.color("places"), mx],
 			["PAY", c["pay"] + " " + c["pays"], UIStyle.GREEN, lx], ["BY", c["when"], WHITE, mx],
 			["RISK", c["risk"], c.get("risk_col", WHITE), lx]]
 		for k in facts.size():
@@ -880,7 +868,7 @@ func _draw_market(x0: float, rx: float) -> void:
 		if best[0] == station_id:
 			_t(Vector2(c_take, y), "SELL HERE", 24, Color(UIStyle.GREEN, ra))
 		elif best[0] != "":
-			_t(Vector2(c_take, y), UIStyle.fit(Data.font_talk, str(Data.stations[best[0]]["nick"]).to_upper(), 24, c_margin - c_take - 80.0), 24, Color(BODY, ra))
+			_t(Vector2(c_take, y), UIStyle.fit(Data.font_talk, str(Data.stations[best[0]]["nick"]).to_upper(), 24, c_margin - c_take - 80.0), 24, Color(Neon.color("places"), ra * 0.9))
 			_t(Vector2(c_margin, y), "%s%s" % ["+" if m >= 0 else "", Career.fmt(m)], 24, Color(UIStyle.GREEN if m > 0 else RED, ra), false, true)
 		var owned: int = Career.cargo.get(g, 0)
 		# Under HOLD, right-aligned: yours in green, then cargo you're hauling for a
