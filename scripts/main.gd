@@ -1726,6 +1726,12 @@ func _run_merchant_test() -> void:
 					await _wait(0.3)
 					station_ui._open_notice(station_ui._notices()[int(bits[2])])
 					await _wait(0.6)
+				elif what.begins_with("market_"):
+					Career.flags["starter_done"] = true
+					Career.flags["met_charlie"] = true
+					_go(what.substr(7))
+					station_ui._set_tab("market")
+					await _wait(2.0)
 				elif what.begins_with("board_") or what.begins_with("held_"):
 					# board_<station>: Charter Dispatch open, a run open. held_<station>:
 					# a run you hold, open, with DROP IT.
@@ -1740,7 +1746,7 @@ func _run_merchant_test() -> void:
 					_go(bsid)
 					await _wait(0.5)
 					if what.begins_with("board_"):
-						station_ui._board_open = true
+						station_ui._tab = "jobs"
 						var bc: Array = station_ui._job_cards()
 						for c in bc:
 							if c.get("rush", false) and c.get("offer", false):
@@ -1748,6 +1754,7 @@ func _run_merchant_test() -> void:
 						if station_ui._open_job == "":
 							station_ui._open_job = bc[-1]["key"]
 					else:
+						station_ui._tab = "jobs"
 						station_ui._open_job = Career.jobs[-1]["id"]
 					station_ui._refresh()
 					await _wait(0.4)
@@ -1761,6 +1768,7 @@ func _run_merchant_test() -> void:
 					Career.job_cargo["water"] = 20
 					var sid := what.substr(5)
 					_go(sid)
+					station_ui._tab = "market"
 					Career.buy("bones", "parts", 6)
 					await _wait(0.5)
 					var cards: Array = station_ui._job_cards()
@@ -1790,7 +1798,10 @@ func _run_merchant_test() -> void:
 	Career.buy("bones", "parts", 20)
 	await _wait(0.05)
 	_shot("m_station")
-	Checks.check(station_ui._job_cards().size() >= 1 and station_ui._items[0]["kind"] == "job", "station: held job shown as a card on top")
+	Checks.check(station_ui._tab == "market" and station_ui._items[0]["kind"] == "good", "station: nothing new here, opens on MARKET")
+	station_ui._set_tab("jobs")
+	Checks.check(station_ui._job_cards().size() >= 1 and station_ui._items[0]["kind"] == "job", "station: JOBS tab shows the held job on top")
+	station_ui._set_tab("market")
 	undock()
 	_go("drip")
 	print("[merchant] at drip: hold=%d/%d job_cargo=%s cargo=%s" % [Career.cargo_used(), Career.cargo_capacity, Career.job_cargo, Career.cargo])
@@ -1927,6 +1938,7 @@ func _run_merchant_test() -> void:
 	Career.credits += 2000
 	# The neon station screen: both captains on the notices, a market row per good.
 	var bar_rows: Array = station_ui._notices().filter(func(n): return n.get("issuer") == "SALTGATE BAR")
+	station_ui._set_tab("market")
 	var goods_rows: Array = station_ui._items.filter(func(it): return it["kind"] == "good")
 	Checks.check(bar_rows.size() == 2 and goods_rows.size() == Data.goods_order.size(), "station: market rows and both bar captains listed")
 	print("[bar] hire fay=%s mersham=%s escorts=%s bond=%s" % [Career.hire("fay"), Career.hire("mersham"), escorts.map(func(e): return e.display_name), Career.flags.get("bond")])

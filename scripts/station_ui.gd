@@ -43,7 +43,10 @@ var _card_gap := CARD_GAP
 var _row_h := ROW_H
 var _folded := 0               ## shut cards that didn't fit: "+N MORE"
 var _fold_y := 0.0
-var _board_open := false       ## Charter Dispatch list shown (the market steps aside)
+var _tab := "market"           ## "jobs" or "market": one at a time (Vishnu 2026-12-04, "super busy")
+var _tab_rects: Array = []     ## [Rect2, tab]
+var _dispatch_y := -1.0        ## the CHARTER DISPATCH label above this week's runs
+var _dispatch_line := ""
 var _market_y := 0.0
 var _pop_x := 0.0
 var _acts_y := 0.0
@@ -88,10 +91,37 @@ func open(id: String) -> void:
 	_sel = 0
 	_age = 0.0
 	_open_job = ""
-	_board_open = false
+	_tab = "jobs" if _jobs_news() else "market"
+	var seen: Dictionary = Career.flags.get("board_seen", {})
+	seen[id] = Career.week()
+	Career.flags["board_seen"] = seen
 	_pops.clear()
 	visible = true
 	Sfx.play("neon", -12.0)
+	_refresh()
+
+
+## Open on JOBS when there's something new: a held job ends or starts here,
+## an offer on the notices, or this week's runs not yet seen at this station.
+func _jobs_news() -> bool:
+	for j in Career.jobs:
+		if j["to"] == station_id or (j["from"] == station_id and not j["loaded"]):
+			return true
+	for n in _notices():
+		if n.has("job") and n["job"].get("offer", false):
+			return true
+	if Career.flags.get("starter_done", false) and int((Career.flags.get("board_seen", {}) as Dictionary).get(station_id, 0)) != Career.week():
+		return not Career.board(station_id).is_empty()
+	return false
+
+
+func _set_tab(t: String) -> void:
+	if t == _tab:
+		return
+	_tab = t
+	_open_job = ""
+	_sel = 0
+	Sfx.play("tick", -10.0, 1.2)
 	_refresh()
 
 
@@ -125,10 +155,12 @@ func _refresh() -> void:
 	# 2026-12-04): tighter cards and rows first, then shut cards fold into a
 	# "+N MORE" line (all of them are in the journal).
 	var cards := _job_cards()
-	var has_acts := _charter_open()
+	var has_acts := _charter_open() and _tab == "market"
 	for n in _notices():
-		has_acts = has_acts or not n.has("job")
-	var goods: Array = [] if _board_open else Data.goods_order
+		has_acts = has_acts or (not n.has("job") and _tab == "jobs")
+	if _tab != "jobs":
+		cards = []
+	var goods: Array = Data.goods_order if _tab == "market" else []
 	var limit := size.y - 78.0 - (34.0 if has_acts else 0.0)
 	var fold := 0
 	for step in 12:
@@ -149,20 +181,24 @@ func _refresh() -> void:
 			else:
 				shut += 1
 		hh += (shut - mini(fold, shut)) * (_card_h + _card_gap) + (26.0 if fold > 0 else 0.0)
-		if _jobs_top() + 30.0 + hh + 76.0 + goods.size() * _row_h <= limit or fold >= shut:
+		if cards.any(func(c): return str(c["key"]).begins_with("board_") and c.get("offer", false)):
+			hh += 40.0   # the CHARTER DISPATCH label
+		if _jobs_top() + 44.0 + hh + 20.0 <= limit or fold >= shut:
 			break
 	_folded = 0
-	var y := _jobs_top() + 30.0
+	var y := _jobs_top() + 44.0
 	var shut_seen := 0
 	var shut_total := 0
 	for c in cards:
 		if not c.get("dispatch", false) and not c.get("offer", false) and c["key"] != _open_job:
 			shut_total += 1
+	_dispatch_y = -1.0
 	for c in cards:
 		if c.get("dispatch", false):
-			# Charter Dispatch rides the JOBS label line: no height of its own.
-			_items.append({"kind": "job", "card": c, "rect": Rect2(x0 + 100, _jobs_top() - 6, rx - x0 - 100, 30)})
 			continue
+		if _dispatch_y < 0.0 and c.get("offer", false) and str(c["key"]).begins_with("board_"):
+			_dispatch_y = y + 22.0
+			y += 40.0
 		var is_open: bool = c["key"] == _open_job
 		if not is_open and not c.get("offer", false):
 			shut_seen += 1
@@ -176,8 +212,8 @@ func _refresh() -> void:
 	_fold_y = y + 16.0
 	if _folded > 0:
 		y += 26.0
-	_market_y = y + 46.0 + 30.0
-	y = _market_y
+	_market_y = (y + 46.0 + 30.0) if _tab == "jobs" else _jobs_top() + 112.0
+	y = _market_y if _tab == "market" else y
 	for g in goods:
 		_items.append({"kind": "good", "good": g, "rect": Rect2(x0 - 30, y - _row_h * 0.5 - 6, rx - x0 + 30, _row_h)})
 		y += _row_h
@@ -186,10 +222,10 @@ func _refresh() -> void:
 	var ay := y + 24.0
 	_acts_y = ay
 	var row := []
-	if _charter_open():
+	if _charter_open() and _tab == "market":
 		row.append_array(_charter_acts())
 	for n in _notices():
-		if not n.has("job"):
+		if not n.has("job") and _tab == "jobs":
 			row.append([n["row"], _open_notice.bind(n), true, n.get("tint", WHITE)])
 	for a in row:
 		var w: float = Data.font_talk.get_string_size(str(a[0]).to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, ACT).x
@@ -265,11 +301,9 @@ func _job_cards() -> Array:
 		var best := 0
 		for r in runs:
 			best = maxi(best, int(r["pay"]))
-		out.append({"key": "dispatch", "dispatch": true, "head": "CHARTER DISPATCH",
-			"next": "%d RUN%s THIS WEEK" % [runs.size(), "" if runs.size() == 1 else "S"], "pay": "UP TO " + Career.fmt(best)})
-		if _board_open:
-			for r in runs:
-				out.append(_board_card(r, true))
+		_dispatch_line = "%d RUN%s THIS WEEK   UP TO %s CR" % [runs.size(), "" if runs.size() == 1 else "S", Career.fmt(best)]
+		for r in runs:
+			out.append(_board_card(r, true))
 	return out
 
 
@@ -395,6 +429,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			if event.echo:
 				return
 			_act()
+		KEY_TAB:
+			_set_tab("market" if _tab == "jobs" else "jobs")
 		_:
 			return
 	get_viewport().set_input_as_handled()
@@ -414,6 +450,11 @@ func _gui_input(event: InputEvent) -> void:
 		elif event.button_index == MOUSE_BUTTON_WHEEL_UP:
 			_pick(posmod(_sel - 1, _items.size()))
 		elif event.button_index == MOUSE_BUTTON_LEFT:
+			for t in _tab_rects:
+				if t[0].has_point(event.position):
+					_set_tab(t[1])
+					accept_event()
+					return
 			for h in _hint_rects:
 				if h[0].has_point(event.position):
 					h[1].call()
@@ -475,11 +516,7 @@ func _act() -> void:
 	if it["kind"] == "job":
 		# Open the card, or shut it.
 		var k: String = it["card"]["key"]
-		if k == "dispatch":
-			_board_open = not _board_open
-			_open_job = ""
-		else:
-			_open_job = "" if _open_job == k else k
+		_open_job = "" if _open_job == k else k
 		Sfx.play("tick", -10.0, 1.2)
 		_refresh()
 		return
@@ -598,6 +635,7 @@ func _draw() -> void:
 	draw_string(Data.font_talk, Vector2(x0, 118), UIStyle.fit(Data.font_talk, str(st["desc"]), 22, rx - x0), HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(BODY, a * 0.85))
 	_draw_ledger(x0, rx, 154, a)
 
+	_draw_tabs(x0)
 	_draw_jobs(x0, rx)
 	_draw_market(x0, rx)
 	_draw_acts(x0)
@@ -658,7 +696,11 @@ func _draw_jobs(x0: float, rx: float) -> void:
 	_card_btns.clear()
 	var cy := UIStyle.CYAN
 	var top := _jobs_top()
-	_tracked(Vector2(x0, top + 14), "JOBS", SEC, Color(cy, a * 0.8), 7.0)
+	if _tab != "jobs":
+		return
+	if _dispatch_y >= 0.0:
+		var dx := x0 + 14.0 + _tracked(Vector2(x0 + 14.0, _dispatch_y), "CHARTER DISPATCH", SEC, Color(cy, a * 0.8), 7.0) + 16.0
+		_t(Vector2(dx, _dispatch_y + 1), _dispatch_line, 20, Color(WHITE, a * 0.7))
 	var any := false
 	for i in _items.size():
 		var it: Dictionary = _items[i]
@@ -670,9 +712,6 @@ func _draw_jobs(x0: float, rx: float) -> void:
 		var on := i == _sel
 		var open: bool = c["key"] == _open_job
 		var pulse := 0.5 + 0.5 * sin(_age * 3.0)
-		if c.get("dispatch", false):
-			_draw_dispatch(c, r, on, a)
-			continue
 		# The frame: a glow, a cyan edge, a bar down the left.
 		draw_rect(r, Color(cy, 0.06 if not on else 0.11))
 		draw_rect(r.grow(3), Color(cy, (0.10 + (0.08 * pulse if c.get("offer", false) else 0.0)) * a), false, 4.0)
@@ -738,30 +777,33 @@ func _draw_jobs(x0: float, rx: float) -> void:
 	if _folded > 0:
 		_t(Vector2(x0 + 10, _fold_y), "+%d MORE JOB%s IN THE JOURNAL (J)" % [_folded, "" if _folded == 1 else "S"], 20, Color(cy, a * 0.7))
 	if not any:
-		_t(Vector2(x0, top + 58), "NO JOBS HERE. CHECK THE NOTICES.", 24, Color(OFF, a))
+		_t(Vector2(x0, top + 70), "NO JOBS HERE THIS WEEK.", 24, Color(OFF, a))
 
 
-## Charter Dispatch on the JOBS label line: this week's runs, best pay, OPEN.
-func _draw_dispatch(c: Dictionary, r: Rect2, on: bool, a: float) -> void:
-	var cy := UIStyle.CYAN
-	if on:
-		draw_rect(r, Color(cy, 0.10 * a))
-	var dy := r.position.y + 22.0
-	var dx := r.position.x + 12.0
-	dx += _tracked(Vector2(dx, dy), c["head"], 20, Color(cy, a), 5.0) + 18.0
-	dx += _t(Vector2(dx, dy), c["next"], 20, Color(WHITE, a * 0.8)) + 18.0
-	_t(Vector2(dx, dy), c["pay"] + " CR", 20, Color(UIStyle.GREEN, a * 0.9))
-	_t(Vector2(r.end.x - 20.0, dy), "CLOSE" if _board_open else "OPEN", 20, Color(UIStyle.GOLD if on else cy, a * 0.9), false, true)
+## The tabs, top of the page: JOBS and MARKET, one shown at a time.
+func _draw_tabs(x0: float) -> void:
+	_tab_rects.clear()
+	var a := _flick(1)
+	var x := x0
+	var y := _jobs_top() + 16.0
+	for t in [["jobs", "JOBS", UIStyle.CYAN], ["market", "MARKET", WHITE]]:
+		var on: bool = _tab == t[0]
+		var w := _tracked(Vector2(x, y), t[1], 24, Color(t[2] if on else OFF, a), 7.0)
+		var r := Rect2(x - 8, y - 26, w + 16, 38)
+		_tab_rects.append([r, t[0]])
+		if on:
+			draw_rect(Rect2(x, y + 8, w - 7.0, 2), Color(t[2], a * 0.9))
+		elif r.has_point(get_local_mouse_position()):
+			draw_rect(Rect2(x, y + 8, w - 7.0, 1), Color(OFF, a))
+		x += w + 40.0
+	_t(Vector2(x + 10.0, y - 2), "TAB", 18, Color(UIStyle.GOLD, a * 0.7))
 
 
 func _draw_market(x0: float, rx: float) -> void:
 	var a := _flick(2)
 	var top := _market_y
-	if _board_open:
-		_tracked(Vector2(x0, top - 54), "MARKET", SEC, Color(OFF, a), 7.0)
-		_t(Vector2(x0 + 150.0, top - 52), "CLOSE DISPATCH TO TRADE", 20, Color(OFF, a))
+	if _tab != "market":
 		return
-	_tracked(Vector2(x0, top - 54), "MARKET", SEC, Color(DIM, a), 7.0)
 	var trader: bool = Career.friend_with_you() and Career.friend["role"] == "trader"
 	var c_price := x0 + 290.0
 	var c_take := x0 + 360.0
@@ -769,7 +811,7 @@ func _draw_market(x0: float, rx: float) -> void:
 	var c_hold := x0 + 740.0
 	_t(Vector2(c_price, top - 26), "BUY / SELL" if trader else "PRICE", 18, Color(OFF, a), false, true)
 	# Key to the price colours.
-	var kx := x0 + 150.0
+	var kx := x0
 	kx += _t(Vector2(kx, top - 54), "SURPLUS", 18, Color(UIStyle.GREEN, a)) + 16.0
 	kx += _t(Vector2(kx, top - 54), "FAIR", 18, Color(WHITE, a * 0.8)) + 16.0
 	_t(Vector2(kx, top - 54), "SCARCE", 18, Color(RED, a))
@@ -858,7 +900,7 @@ func _draw_acts(x0: float) -> void:
 		if on:
 			draw_line(Vector2(r.position.x + 4, r.end.y), Vector2(r.end.x - 4, r.end.y), Color(UIStyle.GOLD, a * 0.8), 2.0)
 	if has:
-		_tracked(Vector2(x0, _acts_y), "CHARTER" if _charter_open() else "NOTICES", SEC, Color(DIM, a), 7.0)
+		_tracked(Vector2(x0, _acts_y), "CHARTER" if _tab == "market" else "NOTICES", SEC, Color(DIM, a), 7.0)
 
 
 func _draw_comms() -> void:
@@ -908,7 +950,7 @@ func _draw_hints(x0: float) -> void:
 		_pop_x = hx - 10.0
 	else:
 		# Nothing to trade picked yet: say how.
-		_t(Vector2(hx, hy), "CLICK A GOOD TO BUY OR SELL", HINT, Color(DIM, a))
+		_t(Vector2(hx, hy), "CLICK A GOOD TO BUY OR SELL" if _tab == "market" else "CLICK A JOB TO OPEN IT", HINT, Color(DIM, a))
 	# The keys, pinned right.
 	var hs := [["F", "UNDOCK", func(): main.undock()]]
 	if it.get("kind", "") == "job":
