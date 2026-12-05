@@ -57,7 +57,7 @@ Light Turret
 ## Open questions (cards, one at a time)
 
 1. ~~Roster size~~ **Picked: ~40 hulls, 4 size classes** (Vishnu 2026-12-05). Light/Medium/Heavy/Capital; great powers 5-6 hulls, minor powers and outlaws 2-3.
-2. Doctrines: confirm or change each line.
+2. ~~Doctrines~~ **Picked: the table as drafted** (2026-12-05).
 3. Gating: money only, standing with the maker, or licences/papers.
 4. Tree depth: 3 steps (5 items) or 2 steps (3 items).
 5. Where steps sell: neighbouring zones then faction hearts, or each faction sells its whole tree.
