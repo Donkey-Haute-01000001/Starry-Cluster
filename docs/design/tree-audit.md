@@ -35,7 +35,7 @@
 ## Fix list (each a card, one at a time)
 
 1. **Outfit storage** **Picked: yard storage** (Vishnu 2026-12-05). REMOVE puts it in that yard's storage; SELL is separate; fit it on any of your ships docked there.
-2. **Step trade-off rule**: step 2 about +50% effect for +30% space; top step about +100% for +60%.
+2. **Step trade-off rule** **Picked: more space and price** (2026-12-05). Step 2 about +50% effect for +30% space; top step about +100% for +60%.
 3. **Armory as the 12th root**: two faction lines of boarding gear (attack and defence), so marines tie into the tech tree.
 4. **Faction troops**: shared Spacer trunk, but each origin's elite rank is its own troop (e.g. a Dynasty marine elite), gated by standing.
 5. **How rank is earned**: XP from fights and boardings, plus a fee at a station.
