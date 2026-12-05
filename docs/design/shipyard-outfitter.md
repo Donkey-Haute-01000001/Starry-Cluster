@@ -58,7 +58,7 @@ We lack: all of the above. Also missing, flagged: **ship storage** (park a ship 
    - Belt (Saltgate): Slag Plate (cheap heavy armour from the smelter), Mining Laser (short-range turret, hits hard).
    - Black market (Amber's): Smuggler's Hold (cargo customs scans miss), Scrap Autocannon (pirate gun).
 4b. ~~Tree shape~~ **Picked: branching, each step forks in two** (2026-12-04). Named items; later steps sold in other zones. E.g. Light Turret -> Flak line (kills fighters) or Rail line (range). Replaces the old "no tiers" line in combat-fitting.md. Full trees drafted in their own doc after this spec; the opening build only needs the interim set.
-5. Hulls for the opening (draft), price against the 40,000 loan:
+5. ~~Hulls~~ **Picked: these five for the opening** (2026-12-04). Vishnu: "we need way more ships too": a full roster (every faction's hull line) goes in the roster + trees doc, with the outfit trees:
    - Bones (Charter): Light Freighter 40,000 (40 t, 4 bunks, crew 1, 1 turret); Long Hauler 95,000 (new: 100 t, 6 bunks, crew 3, 2 turrets); Corvette 70,000 (15 t, crew 2, 1 gun + 2 turrets).
    - Saltgate (belt): Salvage Freighter 30,000 (30 t, crew 2, 1 turret, tough); Light Gunboat 32,000 (5 t, crew 1, 2 guns, fast escort).
 6. Presets: named loadouts, or one AUTO-FIT button.
