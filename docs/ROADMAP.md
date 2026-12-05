@@ -33,6 +33,7 @@ ES-playable gaps (2026-12-04): ~~1 job board~~, ~~2 shipyard + outfitter~~ (next
 4. **Busy bars**: crew and captains for hire in every bar
 5. **Scrapper start**: decisions locked, see `docs/design/story-cast.md`
 6. **Open-world piracy + fence**: board, rob, sell. Tally is a contact, not a quest
+7. **Standing with factions** (M&B relations): gates top hulls and top outfit steps (`roster-trees.md`). Needs its own spec
 
 ## Open questions (raise when relevant)
 
