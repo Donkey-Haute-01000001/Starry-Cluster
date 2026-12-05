@@ -335,6 +335,7 @@ func _draw_ships(x0: float, rx: float, top: float, sel: Dictionary) -> void:
 	var cur := Fleet.stats(Fleet.ship_def(Career.flag_ship()))
 	var nw := Fleet.stats(new_def)
 	var sp: Array = h.get("space", [0, 0, 0])
+	var su := Fleet.used(hull_id, sh["fit"] if not sh.is_empty() else Fleet.stock_fit(hull_id))
 	var mt := Fleet.mounts(hull_id)
 	var rows := [["HULL", "hull"], ["SHIELDS", "shields"], ["THRUST", "thrust"], ["TOP SPEED", "speed"], ["CARGO", "cargo"], ["BUNKS", "bunks"]]
 	var sy := ny + 40.0 + dh + 30.0
@@ -348,7 +349,7 @@ func _draw_ships(x0: float, rx: float, top: float, sel: Dictionary) -> void:
 		_stat(Vector2(cx + 104, cy), cur[rw[1]], nw[rw[1]], comp, b)
 	var ly := sy + 3 * 30.0 + 8.0
 	ui._t(Vector2(dx, ly), "SPACE", 18, Color(DIM, b))
-	ui._t(Vector2(dx + 104, ly), UIStyle.fit(Data.font_talk, "%d OUTFIT  %d WEAPON  %d ENGINE" % [sp[0], sp[1], sp[2]], 20, dw - 104), 20, Color(WHITE, b))
+	ui._t(Vector2(dx + 104, ly), UIStyle.fit(Data.font_talk, "%d/%d OUTFIT  %d/%d WEAPON  %d/%d ENGINE" % [su["outfit"], sp[0], su["weapon"], sp[1], su["engine"], sp[2]], 18, dw - 104), 18, Color(WHITE, b))
 	ui._t(Vector2(dx, ly + 30), "MOUNTS", 18, Color(DIM, b))
 	ui._t(Vector2(dx + 104, ly + 30), "%d GUN   %d TURRET" % [mt["gun"], mt["turret"]], 22, Color(WHITE, b))
 	# Crew: hands you pay weekly. On your flagship, one of them is you.
