@@ -29,10 +29,10 @@ ES-playable gaps (2026-12-04): ~~1 job board~~, ~~2 shipyard + outfitter~~ (rost
 
 1. **Merchant playtest**: Vishnu playing 2026-11-26 (`docs/playtest/merchant.md`). Crew v1 waits on it
 2. **Code split** right after the playtest notes, before Crew: `main.gd` and `data.gd` (see `docs/ARCHITECTURE.md`)
-3. **Crew v1** (all starts): scope locked, see `docs/design/combat-fitting.md`
+3. **Crew v1** (all starts): scope locked, see `docs/design/combat-fitting.md` (+ tree audit: rank = XP + fee, faction elites, Armory tree)
 4. **Busy bars**: crew and captains for hire in every bar
 5. **Scrapper start**: decisions locked, see `docs/design/story-cast.md`
-6. **Open-world piracy + fence**: board, rob, sell. Tally is a contact, not a quest
+6. **Open-world piracy + fence**: board, rob, sell. Tally is a contact, not a quest. Keep prize ships if you can crew them (`tree-audit.md`)
 7. **Standing with factions** (M&B relations): gates top hulls and top outfit steps (`roster-trees.md`). Needs its own spec
 
 ## Open questions (raise when relevant)

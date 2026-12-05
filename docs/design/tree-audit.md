@@ -39,6 +39,8 @@
 3. **Armory as the 12th root** **Picked: attack + defence lines** (2026-12-05). Root: Armory (marines hit harder). Dynasty: boarding gear. Navy: security stations that hold off boarders.
 4. **Faction troops** **Picked: shared trunk, faction elites** (2026-12-05). Spacer, roles and ranks shared; each origin's elite rank is its own troop (e.g. a Dynasty marine elite), hired or trained only with standing.
 5. **How rank is earned** **Picked: XP from action + a fee at a dock** (2026-12-05). Fights, boardings and runs give XP; promote at any station for a fee; you pick the role at the Spacer step.
-6. **Prize ships**: keep a boarded ship if you have the crew for it (with piracy).
+6. **Prize ships** **Picked: yes, if you can crew it** (2026-12-05). Split off a prize crew from your hands; it joins your fleet as fitted, damaged. Built with piracy (roadmap 6); lawful players sell prizes at court.
+
+All six picked. Buildable now: 1 (yard storage). The rest wait on Crew v1, the standing system, or piracy.
 
 Flags only: standing system (needed by 1-4 gating), carriers need sorties, sickbay, rations for morale.
