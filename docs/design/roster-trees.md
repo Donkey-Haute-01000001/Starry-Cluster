@@ -60,5 +60,38 @@ Light Turret
 2. ~~Doctrines~~ **Picked: the table as drafted** (2026-12-05).
 3. ~~Gating~~ **Picked: standing with the maker** (2026-12-05). Top hulls and top tree steps need good standing with that faction; the Navy line also needs a commission. Flag: there is no standing system yet. It needs its own spec (M&B relations) before gated gear can ship.
 4. ~~Tree depth~~ **Picked: 3 steps, root then 2 lines of 2** (2026-12-05). 5 items a tree, about 60 outfits game-wide.
-5. Where steps sell: neighbouring zones then faction hearts, or each faction sells its whole tree.
-6. Then: names and numbers, faction by faction, Vishnu picks.
+5. ~~Where steps sell~~ **Picked: root anywhere, each line one faction's** (2026-12-05). Pick a line, pick a side. Top step needs standing with that faction.
+6. Names and numbers: draft below (all placeholders).
+
+## Draft: outfit trees (24 lines)
+
+Root (sold widely) | Line A (maker): step 2, top | Line B (maker): step 2, top
+--- | --- | ---
+Light Turret | Navy: Flak Turret, Barrage Turret | League: Rail Turret, Lance Turret
+Pulse Cannon | Dynasty: Siege Cannon, Basilisk | Karabey: Twin Pulse, Lancer's Fang
+Ion Launcher | Faithful: Rift Ion, Stillwater | Charter: Recovery Ion, Grapple Ion
+Torpedo Rack | Navy: Torpedo Bay, Siege Torpedo | Pirates: Swarm Rack, Hornet Nest
+Small Thruster | Karabey: Racing Burner, Steppe Burner | Nomads: Skiff Burner, Herd Drive
+Big Thruster | Compact: Hauler Thrust, Tug Engine | Remnant: Imperial Drive, Throne Drive
+Shield Booster | Navy: Navy Emitter, Bulwark | Faithful: Rift Veil, Quiet Veil
+Armour Plate | Compact: Slag Plate, Ore Mantle | Dynasty: Boarding Plate, Fortress Hull
+Cargo Pod | Charter: Cargo Spine, Freight Spine | League: Bonded Hold, Galleass Hold
+Crew Quarters | Dynasty: Barracks, Marine Barracks | League: Passenger Berth, Luxury Bunk Room
+Scanner | Pirates: Hold Sniffer, Black Ledger | Remnant: Imperial Eye, Augur Array
+
+(11 roots x 2 lines. Smuggler's Hold, Company Shield and Mining Laser stay signatures outside the trees. Lines per maker: League 3, Navy 3, Dynasty 3, the rest 1-2.)
+
+## Draft: hull roster (42)
+
+| Maker | Light | Medium | Heavy | Capital |
+| --- | --- | --- | --- | --- |
+| Charter | Courier Skiff | Light Freighter, Corvette | Long Hauler | Bulk Carrier |
+| Federation Navy | Cutter, Torpedo Boat | Kestrel Frigate, Patrol Corvette | Destroyer | Cruiser |
+| Dynasty | Raider | Corsair, Galley Frigate | Boarding Galleon, Siege Monitor | Throne Galleon |
+| Clan Karabey | Lancer, Horse Gunboat | Clan Frigate | | |
+| Merchant League | Courier | Fast Trader, Convoy Escort | Galleass, Treasure Barge | Merchant Carrier |
+| Imperial Remnant | Interceptor | Legion Frigate | | Old Throne Cruiser |
+| The Faithful | Pilgrim Skiff | Rift Frigate | Cathedral Ark | |
+| Miners' Compact / belt | Light Gunboat | Claim Miner, Salvage Freighter | Ore Barge | |
+| Free Ports / pirates | Raider | Marauder | Pirate Frigate | |
+| Nomad arks | Ark Skiff | Herd Tender | | Ark |
