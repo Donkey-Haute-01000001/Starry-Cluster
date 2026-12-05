@@ -1914,7 +1914,7 @@ func _run_merchant_test() -> void:
 						undock()
 						await _wait(2.5)
 						print("[yard] flying %s %s at %s, escorts %s" % [player.hull_id, player.def.get("sprite"), player.global_position, escorts.map(func(e): return [e.display_name, e.def.get("sprite"), e.global_position])])
-						Checks.check(player.def["name"] == "Salvage Freighter" and escorts.any(func(e): return e.has_meta("fleet_uid")), "yard: flagship swap flies, the old rig escorts")
+						Checks.check(player.def["name"] == "Burro" and escorts.any(func(e): return e.has_meta("fleet_uid")), "yard: flagship swap flies, the old rig escorts")
 						_shot("look_" + what + "_flight")
 					continue
 				elif what.begins_with("market_"):

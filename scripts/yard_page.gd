@@ -325,7 +325,7 @@ func _draw_ships(x0: float, rx: float, top: float, sel: Dictionary) -> void:
 	else:
 		ui._t(Vector2(dx, ny), UIStyle.fit(Data.font_talk, title.to_upper(), 30, dw), 30, Color(WHITE, b), true)
 	var mk: String = h.get("maker", "common")
-	var cls := str(h["name"]).to_upper() + "   " if not sh.is_empty() else ""
+	var cls := (str(h["name"]).to_upper() + "   " if not sh.is_empty() and str(sh["name"]).to_upper() != str(h["name"]).to_upper() else "") + str(h.get("class", "")) + "   "
 	var cw: float = ui._t(Vector2(dx, ny + 28), cls, 20, Color(DIM, b))
 	ui._t(Vector2(dx + cw, ny + 28), Data.MAKERS.get(mk, ["", ""])[1], 20, Color(_maker_col(mk), b))
 	var dh: float = Neon.draw(ui, Data.font_talk, Vector2(dx, ny + 40), Neon.parse(str(h.get("desc", ""))), dw, 20, BODY, b * 0.9, 1e9, false, 2)

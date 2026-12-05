@@ -164,7 +164,7 @@ var hulls := {
 		],
 	},
 	"light_freighter": {
-		"name": "Light Freighter", "sprite": "cargo", "role": "freighter",
+		"name": "Mule", "class": "RIG", "sprite": "cargo", "role": "freighter",
 		"price": 40000, "maker": "charter", "space": [40, 16, 10],
 		"desc": "The Charter's workhorse. Every liened trucker in the March learned on one.",
 		"hull": 520.0, "shields": 260.0, "shield_regen": 18.0, "regen_delay": 3.0,
@@ -181,7 +181,7 @@ var hulls := {
 	},
 	# The old friend's ships, one per role. Picked by Dez's background.
 	"friend_gunboat": {
-		"name": "Light Gunboat", "sprite": "starsparrow", "role": "fighter",
+		"name": "Shrike", "class": "GUNBOAT", "sprite": "starsparrow", "role": "fighter",
 		"price": 32000, "maker": "belt", "space": [28, 12, 10], "cargo": 5, "bunks": 1, "crew": 1,
 		"desc": "Two guns and an engine. Belt crews fly them as escorts for the ore barges.",
 		"hull": 260.0, "shields": 180.0, "shield_regen": 20.0, "regen_delay": 2.0,
@@ -197,7 +197,7 @@ var hulls := {
 		],
 	},
 	"friend_corvette": {
-		"name": "Corvette", "sprite": "scifighter", "role": "gunship",
+		"name": "Mastiff", "class": "FRIGATE", "sprite": "scifighter", "role": "gunship",
 		"price": 70000, "maker": "charter", "space": [50, 24, 12], "cargo": 15, "bunks": 3, "crew": 2,
 		"desc": "Charter security, sold off when the contracts dried up. Still has the bracket for a company gun.",
 		"hull": 420.0, "shields": 260.0, "shield_regen": 22.0, "regen_delay": 2.5,
@@ -214,7 +214,7 @@ var hulls := {
 		],
 	},
 	"salvage_freighter": {
-		"name": "Salvage Freighter", "sprite": "harbinger", "role": "freighter",
+		"name": "Burro", "class": "FREIGHTER", "sprite": "harbinger", "role": "freighter",
 		"price": 30000, "maker": "belt", "space": [36, 10, 8], "cargo": 30, "bunks": 3, "crew": 2,
 		"desc": "Welded from three wrecks. Ugly, slow and very hard to kill.",
 		"hull": 560.0, "shields": 160.0, "shield_regen": 14.0, "regen_delay": 3.0,
@@ -241,7 +241,7 @@ var hulls := {
 	},
 	# Shipyard (shipyard-outfitter.md): the owner-operator's dream.
 	"long_hauler": {
-		"name": "Long Hauler", "sprite": "dual_striker", "role": "freighter",
+		"name": "Ox", "class": "BULK FREIGHTER", "sprite": "dual_striker", "role": "freighter",
 		"price": 95000, "maker": "charter", "space": [60, 16, 14],
 		"desc": "A hundred tons and a galley. The rig every trucker pins over the bunk.",
 		"hull": 900.0, "shields": 320.0, "shield_regen": 18.0, "regen_delay": 3.0,
@@ -834,11 +834,11 @@ const FRIEND_NAME := "Dez"
 const FRIEND_FULL_NAME := "Desmond Okafor"
 
 var friend_roles := {
-	"pilot": {"name": "Pilot", "hull": "friend_gunboat", "ship": "light gunboat",
+	"pilot": {"name": "Pilot", "hull": "friend_gunboat", "ship": "Shrike",
 		"bonus": "Better dodging under fire."},
-	"gunner": {"name": "Gunner", "hull": "friend_corvette", "ship": "corvette",
+	"gunner": {"name": "Gunner", "hull": "friend_corvette", "ship": "Mastiff",
 		"bonus": "Steadier turrets: tighter spread, faster traverse."},
-	"engineer": {"name": "Engineer", "hull": "salvage_freighter", "ship": "salvage freighter",
+	"engineer": {"name": "Engineer", "hull": "salvage_freighter", "ship": "Burro",
 		"bonus": "Patches up your fleet between fights."},
 	"trader": {"name": "Trader", "hull": "friend_freighter", "ship": "light freighter",
 		"bonus": "His hold adds 20 tons to yours, and he haggles: 3% better prices."},
