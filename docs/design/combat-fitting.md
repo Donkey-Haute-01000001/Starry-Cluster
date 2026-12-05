@@ -34,6 +34,7 @@ Disable, then a plan card at half speed (Storm the bridge / Seal the crew in) an
 - Station slots cap bonuses (no stacking). Spare berths always exist; spares fight boardings at half.
 - Casualties wound (sit out a week) or kill. Morale from pay, wins, loot, losses.
 - Origins: Charter wage hands, Compact miners (engineers), Navy deserters (gunners), Dynasty exiles (marines).
+- Faction elites (tree audit, 2026-12-05): each origin's elite rank is its own troop (e.g. a Dynasty marine elite), only with standing with that faction. See `tree-audit.md`.
 - Start = 2 green Charter spacers. Prisoners: recruit or ransom.
 - Look: ledger manifest page with ID portraits + compact party list on the HUD.
 

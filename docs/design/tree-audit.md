@@ -37,7 +37,7 @@
 1. **Outfit storage** **Picked: yard storage** (Vishnu 2026-12-05). REMOVE puts it in that yard's storage; SELL is separate; fit it on any of your ships docked there.
 2. **Step trade-off rule** **Picked: more space and price** (2026-12-05). Step 2 about +50% effect for +30% space; top step about +100% for +60%.
 3. **Armory as the 12th root** **Picked: attack + defence lines** (2026-12-05). Root: Armory (marines hit harder). Dynasty: boarding gear. Navy: security stations that hold off boarders.
-4. **Faction troops**: shared Spacer trunk, but each origin's elite rank is its own troop (e.g. a Dynasty marine elite), gated by standing.
+4. **Faction troops** **Picked: shared trunk, faction elites** (2026-12-05). Spacer, roles and ranks shared; each origin's elite rank is its own troop (e.g. a Dynasty marine elite), hired or trained only with standing.
 5. **How rank is earned**: XP from fights and boardings, plus a fee at a station.
 6. **Prize ships**: keep a boarded ship if you have the crew for it (with piracy).
 
