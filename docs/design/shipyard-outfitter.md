@@ -49,7 +49,9 @@ We lack: all of the above. Also missing, flagged: **ship storage** (park a ship 
 1. ~~Liened rig~~ **Picked: can't sell it until the loan is paid** (Vishnu 2026-12-04). Outfits open now; a new flagship comes with owner-operator.
 2. ~~Fleet~~ **Picked: full fleet** (Vishnu 2026-12-04: "you gotta have full functionality here. you can buy as many ships as you can afford."). Bought ships fly with you. So in scope now: switch flagship, park ships at a yard, fit any ship you own.
 2b. ~~Who flies it~~ **Picked: ES style, crew comes with it** (2026-12-04). Each hull needs N crew, hired on purchase, wage per head per week. Crew v1 later adds names, ranks, captains on the same counts.
-3. Which stations have a shipyard, which an outfitter, and what each stocks.
+3. ~~Where~~ **Picked: stock by place** (Vishnu 2026-12-04: "reasons to go out and shop at various places. and unique ships and outfits and stuff in each factions zone... make sure that implementation works game wide.") Hesper March: Bones full yard, Saltgate belt hulls + armour + turrets, Amber's black-market weapons.
+   Game-wide build: every hull and outfit carries a maker (faction) tag; every station lists which makers it stocks. New zones add stations and makers, no code.
+3b. How factions differ: own hulls only, or own hulls plus signature outfits.
 4. The outfit list above: cut, add, rename.
 5. Hull list and prices against the 40,000 loan.
 6. Presets: named loadouts, or one AUTO-FIT button.
