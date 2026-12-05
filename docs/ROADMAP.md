@@ -25,7 +25,7 @@ Updated 2026-12-05. Edit this file when something ships or a pick changes the pl
 
 ## Next (pick order with Vishnu)
 
-ES-playable gaps (2026-12-04): ~~1 job board~~, ~~2 shipyard + outfitter~~ (next for it: roster + outfit trees doc for every faction; barracks, luxury bunk room, armory with Crew v1), 3 route plotting on the chart, 4 open play past the gate (Merchant League boards)
+ES-playable gaps (2026-12-04): ~~1 job board~~, ~~2 shipyard + outfitter~~ (roster + trees signed, `roster-trees.md`: names per zone with open play; barracks, luxury bunk room, armory with Crew v1), 3 route plotting on the chart, 4 open play past the gate (Merchant League boards)
 
 1. **Merchant playtest**: Vishnu playing 2026-11-26 (`docs/playtest/merchant.md`). Crew v1 waits on it
 2. **Code split** right after the playtest notes, before Crew: `main.gd` and `data.gd` (see `docs/ARCHITECTURE.md`)

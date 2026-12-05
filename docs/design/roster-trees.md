@@ -1,6 +1,6 @@
 # Ship roster and outfit trees
 
-Status: **draft, not signed** (2026-12-05). Follows `shipyard-outfitter.md`: every faction gets its own hull line plus 2-3 signature outfits, and every outfit gets a branching tree (each step forks in two). The opening's interim set stays as it is.
+Status: **signed 2026-12-05** (structure). Names are placeholders, picked faction by faction when each zone is built (open play, ES gap #4). Follows `shipyard-outfitter.md`: every faction gets its own hull line plus 2-3 signature outfits, and every outfit gets a branching tree (each step forks in two). The opening's interim set stays as it is.
 
 ## Problem
 
@@ -61,7 +61,7 @@ Light Turret
 3. ~~Gating~~ **Picked: standing with the maker** (2026-12-05). Top hulls and top tree steps need good standing with that faction; the Navy line also needs a commission. Flag: there is no standing system yet. It needs its own spec (M&B relations) before gated gear can ship.
 4. ~~Tree depth~~ **Picked: 3 steps, root then 2 lines of 2** (2026-12-05). 5 items a tree, about 60 outfits game-wide.
 5. ~~Where steps sell~~ **Picked: root anywhere, each line one faction's** (2026-12-05). Pick a line, pick a side. Top step needs standing with that faction.
-6. Names and numbers: draft below (all placeholders).
+6. ~~Names~~ **Picked: sign the drafts, name per zone later** (2026-12-05).
 
 ## Draft: outfit trees (24 lines)
 
