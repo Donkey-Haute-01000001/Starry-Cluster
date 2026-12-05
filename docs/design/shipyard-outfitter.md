@@ -1,6 +1,6 @@
 # Shipyard and outfitter
 
-Status: **draft spec, not signed** (ES gap #2, started 2026-12-04).
+Status: **all picks in, mock next; not signed** (ES gap #2, started 2026-12-04).
 
 ## Problem
 
@@ -41,7 +41,7 @@ We lack: all of the above. Also missing, flagged: **ship storage** (park a ship 
 4. **About 5 hulls for sale**, built from what we fly already: light freighter (the rig), salvage freighter, a bigger hauler, corvette, light gunboat. Freighters stay turrets only.
 5. **Readable comparison:** every stat shows current then new, green if better, red if worse. No word verdicts, no BEST tag.
 6. **Stock fit, then by hand:** every hull comes with a plain stock fit that flies fine. Changing it is hand fitting, and it's worth doing.
-7. **Refund:** full price until you undock; after that a flat sell value.
+7. **Refund:** full price until you undock; after that 75%.
 8. Tests: a `Checks.check()` that every hull's stock fit fits its own space and buy-then-sell before undocking refunds in full.
 
 ## Open questions (cards, one at a time)
@@ -62,7 +62,9 @@ We lack: all of the above. Also missing, flagged: **ship storage** (park a ship 
    - Bones (Charter): Light Freighter 40,000 (40 t, 4 bunks, crew 1, 1 turret); Long Hauler 95,000 (new: 100 t, 6 bunks, crew 3, 2 turrets); Corvette 70,000 (15 t, crew 2, 1 gun + 2 turrets).
    - Saltgate (belt): Salvage Freighter 30,000 (30 t, crew 2, 1 turret, tough); Light Gunboat 32,000 (5 t, crew 1, 2 guns, fast escort).
 6. ~~Quick fitting~~ **Picked: no presets, no auto-fit** (Vishnu 2026-12-04: "you have to manually fit ships if you want to change how theyre currently outfitted... beyond default. which is strongly incentivized"). Every hull is sold with a stock fit that flies fine; anything past that is by hand. Stock fits are plain on purpose, so fitting pays.
-7. Sell value after you undock.
+7. ~~Sell value~~ **Picked: full refund until you undock, then 75%** of what you paid (2026-12-04). Ships and outfits alike.
+
+All questions answered. Next: mock on a side branch, then Vishnu signs.
 
 ## Later (not this build)
 
