@@ -85,14 +85,27 @@ func items(x0: float, rx: float, top: float) -> Array:
 			out.append({"kind": "hull", "hull": h, "rect": Rect2(x0 - 14, y - 24, lw + 14, 32)})
 			y += 32.0
 	elif ui._tab == "fit":
+		# Left: what's in storage here but not sold here, then the yard's stock
+		# by category. Rows tighten if the list would run off the page.
+		var rows := []
+		for o in shop_list():
+			var c: String = "stored" if not Fleet.yard_outfits(ui.station_id).has(o) else Data.outfits[o]["cat"]
+			rows.append([o, c])
+		var heads := 0
+		var cat0 := ""
+		for r in rows:
+			if r[1] != cat0:
+				cat0 = r[1]
+				heads += 1
+		var room := ui.size.y - 110.0 - top
+		var rh := clampf((room - heads * 40.0) / maxf(1.0, rows.size()), 22.0, 29.0)
 		var cat := ""
-		for o in Fleet.yard_outfits(ui.station_id):
-			var c: String = Data.outfits[o]["cat"]
-			if c != cat:
-				cat = c
+		for r in rows:
+			if r[1] != cat:
+				cat = r[1]
 				y += 30.0 if out.is_empty() else 40.0
-			out.append({"kind": "shop", "outfit": o, "rect": Rect2(x0 - 14, y - 22, lw + 14, 29)})
-			y += 29.0
+			out.append({"kind": "shop", "outfit": r[0], "cat": r[1], "rect": Rect2(x0 - 14, y - rh + 7, lw + 14, rh)})
+			y += rh
 		# What's fitted: chips on the right, two to a line.
 		var sh := fit_ship()
 		var fx := _detail_x(x0, rx)
@@ -104,6 +117,17 @@ func items(x0: float, rx: float, top: float) -> Array:
 			counts[o] = int(counts.get(o, 0)) + 1
 			out.append({"kind": "fitted", "outfit": o, "nth": counts[o], "rect": Rect2(fx + (k % 2) * fw - 6, fy + int(k / 2) * 28.0 - 21, fw - 8, 27)})
 	return out
+
+
+## The FIT list: stored-here-but-not-sold-here first, then the yard's stock.
+func shop_list() -> Array:
+	var sold := Fleet.yard_outfits(ui.station_id)
+	var out := []
+	for cat in Data.OUTFIT_CATS:
+		for o in Data.outfits:
+			if Data.outfits[o]["cat"] == cat and not sold.has(o) and Career.stored(ui.station_id, o) > 0:
+				out.append(o)
+	return out + sold
 
 
 func _list_w(x0: float, rx: float) -> float:
@@ -132,9 +156,12 @@ func act(it: Dictionary) -> void:
 		"hull":
 			_buy(it["hull"])
 		"shop":
-			_install(it["outfit"])
+			if Career.stored(ui.station_id, it["outfit"]) > 0:
+				_fit_stored(it["outfit"])
+			else:
+				_install(it["outfit"])
 		"fitted":
-			_remove(it["outfit"])
+			_store(it["outfit"])
 
 
 func _buy(h: String) -> void:
@@ -200,8 +227,23 @@ func _install(o: String) -> void:
 
 
 func _remove(o: String) -> void:
-	var why := Career.uninstall(int(fit_ship()["uid"]), o)
+	var why := Career.uninstall(int(fit_ship()["uid"]), o, ui.station_id, true)
 	warn(why)
+
+
+## Into this yard's storage, to fit on another of your ships (tree-audit.md).
+func _store(o: String) -> void:
+	var why := Career.uninstall(int(fit_ship()["uid"]), o, ui.station_id, false)
+	warn(why)
+	if why == "":
+		Sfx.play("tick", -8.0, 0.9)
+
+
+func _fit_stored(o: String) -> void:
+	var why := Career.install_stored(int(fit_ship()["uid"]), o, ui.station_id)
+	warn(why)
+	if why == "":
+		Sfx.play("stamp", -10.0)
 
 
 # --- Drawing ---------------------------------------------------------------------
@@ -374,12 +416,18 @@ func _draw_fit(x0: float, rx: float, top: float, sel: Dictionary) -> void:
 		var y := r.position.y + 22.0
 		if it["kind"] == "shop":
 			var o: Dictionary = Data.outfits[it["outfit"]]
-			if o["cat"] != cat:
-				cat = o["cat"]
-				ui._tracked(Vector2(x0, r.position.y - 12.0), str(cat).to_upper(), SEC, Color(DIM, a), 7.0)
+			y = r.end.y - 7.0
+			if it["cat"] != cat:
+				cat = it["cat"]
+				ui._tracked(Vector2(x0, r.position.y - 12.0), "STORED HERE" if cat == "stored" else str(cat).to_upper(), SEC, Color(DIM, a), 7.0)
 			_row(it, on, a)
 			var why := Fleet.why_not(sh["hull"], sh["fit"], it["outfit"])
-			var pw: float = ui._t(Vector2(x0 + lw - 6, y), Career.fmt(int(o["price"])), 22, Color(UIStyle.GREEN if Career.credits >= int(o["price"]) else RED, a), false, true)
+			var n_st := Career.stored(ui.station_id, it["outfit"])
+			var pw := 0.0
+			if it["cat"] != "stored":
+				pw = ui._t(Vector2(x0 + lw - 6, y), Career.fmt(int(o["price"])), 22, Color(UIStyle.GREEN if Career.credits >= int(o["price"]) else RED, a), false, true)
+			if n_st > 0:
+				pw += ui._t(Vector2(x0 + lw - 6 - pw - (14.0 if pw > 0.0 else 0.0), y), "STORED %d" % n_st, 18, Color(UIStyle.CYAN, a), false, true) + (14.0 if pw > 0.0 else 0.0)
 			var mk: String = o["maker"]
 			var tw := 0.0
 			if mk != "common":
@@ -483,13 +531,26 @@ func _draw_fit(x0: float, rx: float, top: float, sel: Dictionary) -> void:
 		ui._t(Vector2(dx + 90, cy2), "%d / S" % int(dps), 22, Color(WHITE, b))
 		ui._t(Vector2(dx + dw / 2.0, cy2), "RANGE", 18, Color(DIM, b))
 		ui._t(Vector2(dx + dw / 2.0 + 90, cy2), Career.fmt(int(wd["range"])), 22, Color(WHITE, b))
-	var vy := ui.size.y - 122.0
+	var vy := ui.size.y - 172.0
 	if sel["kind"] == "shop":
 		var why := Fleet.why_not(sh["hull"], sh["fit"], picked)
-		var price := int(od["price"])
-		if why == "" and Career.credits < price:
-			why = "SHORT OF CREDITS"
-		_button(Vector2(dx, vy), "BUY + FIT  %s CR" % Career.fmt(price) if why == "" else why, why == "", UIStyle.GOLD, _install.bind(picked))
+		var bx := dx
+		if Career.stored(ui.station_id, picked) > 0:
+			# Stored here: fit it free, or sell it back to the yard.
+			bx += _button(Vector2(bx, vy), "FIT FROM STORAGE" if why == "" else why, why == "", UIStyle.GOLD, _fit_stored.bind(picked))
+			_button(Vector2(dx, vy + 50.0), "SELL STORED  +%s CR" % Career.fmt(Career.stored_value(ui.station_id, picked)), true, RED, func(): Career.sell_stored(ui.station_id, picked))
+		if sel.get("cat", "") != "stored":
+			var price := int(od["price"])
+			var bwhy := why
+			if bwhy == "" and Career.credits < price:
+				bwhy = "SHORT OF CREDITS"
+			var label := "BUY + FIT  %s CR" % Career.fmt(price) if bwhy == "" else bwhy
+			if bx > dx:
+				if bwhy == "":
+					label = "BUY  %s CR" % Career.fmt(price)
+				label = UIStyle.fit(Data.font_talk, label, 24, rx - 20.0 - bx - 24.0)
+			_button(Vector2(bx, vy if bx > dx else vy + 50.0), label, bwhy == "", UIStyle.GOLD, _install.bind(picked))
 	else:
 		var back := Career.outfit_value(sh, picked, int(sel.get("nth", 1)))
-		_button(Vector2(dx, vy), "REMOVE  +%s CR" % Career.fmt(back), true, RED, _remove.bind(picked))
+		_button(Vector2(dx, vy), "STORE HERE", true, WHITE, _store.bind(picked))
+		_button(Vector2(dx, vy + 50.0), "SELL  +%s CR" % Career.fmt(back), true, RED, _remove.bind(picked))

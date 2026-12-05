@@ -1244,6 +1244,15 @@ func _yard_checks() -> void:
 	Checks.check(Career.credits == c1 - Data.outfits["scanner"]["price"] + int(Data.outfits["scanner"]["price"] * Data.RESALE), "yard: after undocking an outfit sells for 75%")
 	var why := Fleet.why_not("light_freighter", Fleet.stock_fit("light_freighter"), "pulse_cannon")
 	Checks.check(why != "", "yard: the freighter takes no forward guns")
+	# Yard storage: store an outfit off one ship, fit it free on another.
+	Career.buy_ship("bones", "salvage_freighter")
+	var s_uid := int(Career.fleet[-1]["uid"])
+	var cash1 := Career.credits
+	Career.uninstall(s_uid, "light_turret", "bones", false)
+	var stored_ok := Career.stored("bones", "light_turret") == 1 and Career.credits == cash1
+	Career.install_stored(s_uid, "light_turret", "bones")
+	Checks.check(stored_ok and Career.stored("bones", "light_turret") == 0 and Career.ship_by_uid(s_uid)["fit"].has("light_turret") and Career.credits == cash1, "yard: store an outfit and refit it for free")
+	Career.sell_ship(s_uid)
 	# Wages you can't cover go on the lien at +25%.
 	Career.buy_ship("bones", "friend_gunboat")
 	var loan0 := Career.loan_balance
@@ -1808,6 +1817,27 @@ func _run_merchant_test() -> void:
 					_go(what.substr(5))
 					station_ui._set_tab("loan")
 					await _wait(2.0)
+				elif what.begins_with("storage_"):
+					# storage_<st>: a cargo pod stored off the rig, about to go on the salvage freighter.
+					Career.flags["starter_done"] = true
+					var stsid := what.substr(8)
+					Career.credits = 90000
+					Career.buy_ship(stsid, "salvage_freighter")
+					Career.install(int(Career.fleet[0]["uid"]), "cargo_pod", stsid)
+					Career.on_undock()
+					Career.storage[stsid] = {"smugglers_hold": 1}
+					Career.uninstall(int(Career.fleet[0]["uid"]), "cargo_pod", stsid, false)
+					_go(stsid)
+					await _wait(0.4)
+					station_ui._set_tab("fit")
+					station_ui._yard.fit_uid = int(Career.fleet[1]["uid"])
+					station_ui._refresh()
+					for i in station_ui._items.size():
+						if station_ui._items[i]["kind"] == "shop" and station_ui._items[i]["outfit"] == "cargo_pod":
+							station_ui._sel = i
+					await _wait(0.8)
+					_shot("look_" + what)
+					continue
 				elif what.begins_with("rename_"):
 					# rename_<st>: RENAME open on the rig, a new name half typed.
 					Career.flags["starter_done"] = true

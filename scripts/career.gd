@@ -41,6 +41,7 @@ var _prices := {}           ## station id -> good id -> price this week
 var fleet: Array = []       ## ships you own (fleet.gd); flagship is fleet[flagship]
 var flagship := 0
 var _fresh := {}            ## bought since you docked: key -> count (full refund till undock)
+var storage := {}           ## station id -> {outfit id: count}: outfits left at a yard (tree-audit.md)
 
 
 func start_merchant(p_friend: Dictionary = {}, p_pilot: Dictionary = {}) -> void:
@@ -61,6 +62,7 @@ func start_merchant(p_friend: Dictionary = {}, p_pilot: Dictionary = {}) -> void
 	job_cargo = {}
 	fleet = Fleet.new_fleet(str(pilot["rig"]))
 	flagship = 0
+	storage = {}
 	_fresh = {}
 	recompute_fleet()
 	day = 0.0
@@ -896,7 +898,7 @@ func prize_share(keep: float) -> int:
 const SAVE_DIR := "user://careers/"
 const LEGACY_PATH := "user://merchant_save.txt"
 const SAVE_KEYS := ["credits", "loan_balance", "strikes", "arrears", "cargo", "paid", "job_cargo", "cargo_capacity", "day",
-	"next_payment_day", "system_id", "jobs", "flags", "objective", "friend", "crew", "visited", "_once", "_prices", "pilot", "comms_log", "contacts", "fleet", "flagship"]
+	"next_payment_day", "system_id", "jobs", "flags", "objective", "friend", "crew", "visited", "_once", "_prices", "pilot", "comms_log", "contacts", "fleet", "flagship", "storage"]
 var resume_station := ""
 var slot := -1
 
@@ -1017,6 +1019,8 @@ func load_game(n := -1) -> bool:
 	var d = _read_slot(n)
 	if d == null:
 		return false
+	storage = {}
+	fleet = []
 	for k in SAVE_KEYS:
 		if d.has(k):
 			set(k, d[k])
@@ -1185,8 +1189,10 @@ func install(uid: int, o: String, station: String) -> String:
 	return ""
 
 
-## Take an outfit out and sell it back. A full hold can't lose its pods.
-func uninstall(uid: int, o: String) -> String:
+## Take an outfit out. It goes into this yard's storage (tree-audit.md),
+## or, with sell, straight back to the yard for its value.
+## A full hold can't lose its pods.
+func uninstall(uid: int, o: String, station := "", sell := true) -> String:
 	var sh := ship_by_uid(uid)
 	if sh.is_empty() or not sh["fit"].has(o):
 		return ""
@@ -1194,13 +1200,75 @@ func uninstall(uid: int, o: String) -> String:
 	if tons > 0 and sh["at"] == "" and cargo_free() < tons:
 		return "EMPTY THE HOLD FIRST"
 	var k := "o:%d:%s" % [uid, o]
-	credits += outfit_value(sh, o, int(_fresh.get(k, 0)))
+	var fresh := int(_fresh.get(k, 0)) > 0 or _fresh.has("ship:%d" % uid)
 	if int(_fresh.get(k, 0)) > 0:
 		_fresh[k] = int(_fresh[k]) - 1
+	if sell:
+		credits += Fleet.value_of(int(Data.outfits[o]["price"]), fresh)
+	else:
+		var st: Dictionary = storage.get(station, {})
+		st[o] = int(st.get(o, 0)) + 1
+		storage[station] = st
+		if fresh:
+			var sk := "s:%s:%s" % [station, o]
+			_fresh[sk] = int(_fresh.get(sk, 0)) + 1
 	sh["fit"].erase(o)
 	recompute_fleet()
 	changed.emit()
 	return ""
+
+
+func stored(station: String, o: String) -> int:
+	return int((storage.get(station, {}) as Dictionary).get(o, 0))
+
+
+func _take_stored(station: String, o: String) -> bool:
+	var st: Dictionary = storage.get(station, {})
+	if int(st.get(o, 0)) <= 0:
+		return false
+	st[o] = int(st[o]) - 1
+	if st[o] <= 0:
+		st.erase(o)
+	if st.is_empty():
+		storage.erase(station)
+	else:
+		storage[station] = st
+	return true
+
+
+## Fit one from this yard's storage: free.
+func install_stored(uid: int, o: String, station: String) -> String:
+	var sh := ship_by_uid(uid)
+	if sh.is_empty() or stored(station, o) <= 0:
+		return ""
+	var why := Fleet.why_not(sh["hull"], sh["fit"], o)
+	if why != "":
+		return why
+	_take_stored(station, o)
+	var sk := "s:%s:%s" % [station, o]
+	if int(_fresh.get(sk, 0)) > 0:
+		_fresh[sk] = int(_fresh[sk]) - 1
+		var k := "o:%d:%s" % [uid, o]
+		_fresh[k] = int(_fresh.get(k, 0)) + 1
+	sh["fit"].append(o)
+	recompute_fleet()
+	changed.emit()
+	return ""
+
+
+func stored_value(station: String, o: String) -> int:
+	return Fleet.value_of(int(Data.outfits[o]["price"]), int(_fresh.get("s:%s:%s" % [station, o], 0)) > 0)
+
+
+func sell_stored(station: String, o: String) -> void:
+	var v := stored_value(station, o)
+	if not _take_stored(station, o):
+		return
+	var sk := "s:%s:%s" % [station, o]
+	if int(_fresh.get(sk, 0)) > 0:
+		_fresh[sk] = int(_fresh[sk]) - 1
+	credits += v
+	changed.emit()
 
 
 ## Leaving the dock: what you bought is yours now (75% back from here on).
