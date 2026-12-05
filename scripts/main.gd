@@ -1808,6 +1808,24 @@ func _run_merchant_test() -> void:
 					_go(what.substr(5))
 					station_ui._set_tab("loan")
 					await _wait(2.0)
+				elif what.begins_with("rename_"):
+					# rename_<st>: RENAME open on the rig, a new name half typed.
+					Career.flags["starter_done"] = true
+					_go(what.substr(7))
+					await _wait(0.4)
+					station_ui._set_tab("ships")
+					station_ui._sel = 0
+					station_ui._refresh()
+					station_ui._yard._rename(Career.fleet[0])
+					station_ui._yard._edit.text = "Grey Mare of the Long Haul"
+					station_ui._yard._edit.caret_column = 26
+					await _wait(0.8)
+					_shot("look_" + what)
+					station_ui._yard._edit.text_submitted.emit("Grey Mare of the Long Haul")
+					await _wait(0.6)
+					Checks.check(Career.fleet[0]["name"] == "Grey Mare of the Long Haul" and Career.pilot["rig"] == Career.fleet[0]["name"], "yard: rename sticks, on the ID too")
+					_shot("look_" + what + "_done")
+					continue
 				elif what.begins_with("ships_") or what.begins_with("fit_") or what.begins_with("fleet_"):
 					# Yard looks (shipyard-outfitter.md). ships_<st>: a hull for sale picked.
 					# fit_<st>: an outfit picked on the rig. fleet_<st>: three ships, one

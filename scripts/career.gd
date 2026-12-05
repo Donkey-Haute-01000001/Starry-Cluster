@@ -1206,3 +1206,15 @@ func uninstall(uid: int, o: String) -> String:
 ## Leaving the dock: what you bought is yours now (75% back from here on).
 func on_undock() -> void:
 	_fresh = {}
+
+
+## Name a ship. The rig's name is on your Charter ID too.
+func rename_ship(uid: int, n: String) -> void:
+	var sh := ship_by_uid(uid)
+	n = n.strip_edges().substr(0, 40)
+	if sh.is_empty() or n == "":
+		return
+	sh["name"] = n
+	if uid == 1:
+		pilot["rig"] = n
+	changed.emit()

@@ -88,6 +88,8 @@ func _ready() -> void:
 
 func open(id: String) -> void:
 	_close_notice()
+	if _yard and _yard.editing():
+		_yard.end_rename()
 	station_id = id
 	_log.clear()
 	_comms_text.text = ""
@@ -133,6 +135,7 @@ func _tabs() -> Array:
 func _set_tab(t: String) -> void:
 	if t == _tab:
 		return
+	_yard.end_rename()
 	_tab = t
 	_open_job = ""
 	_sel = 0
@@ -434,7 +437,7 @@ func _place_comms() -> void:
 # --- Input -------------------------------------------------------------------------
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not visible or is_instance_valid(_notice):
+	if not visible or is_instance_valid(_notice) or _yard.editing():
 		return
 	if event.is_action_pressed("interact"):
 		get_viewport().set_input_as_handled()

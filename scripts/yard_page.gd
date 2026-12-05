@@ -19,6 +19,7 @@ const SEC := 18
 var ui: Control
 var fit_uid := -1      ## the ship on the FIT tab
 var msg := ["", 9.0]   ## [why it didn't work, age]
+var _edit: LineEdit    ## RENAME: typing the ship's new name in place
 
 
 func _init(p_ui: Control) -> void:
@@ -151,6 +152,46 @@ func _fly(sh: Dictionary) -> void:
 	Sfx.play("stamp", -8.0)
 
 
+## RENAME: a line in place of the title. Enter keeps it, Esc drops it.
+func _rename(sh: Dictionary) -> void:
+	if is_instance_valid(_edit):
+		return
+	_edit = LineEdit.new()
+	_edit.text = str(sh["name"])
+	_edit.max_length = 40
+	_edit.flat = true
+	_edit.caret_blink = true
+	_edit.add_theme_font_override("font", Data.font_talk)
+	_edit.add_theme_font_size_override("font_size", 30)
+	_edit.add_theme_color_override("font_color", UIStyle.GOLD)
+	_edit.add_theme_color_override("caret_color", UIStyle.GOLD)
+	_edit.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	_edit.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
+	var uid := int(sh["uid"])
+	_edit.text_submitted.connect(func(t):
+		Career.rename_ship(uid, t)
+		Sfx.play("stamp", -10.0)
+		end_rename())
+	_edit.gui_input.connect(func(e):
+		if e is InputEventKey and e.pressed and e.keycode == KEY_ESCAPE:
+			_edit.accept_event()
+			end_rename())
+	ui.add_child(_edit)
+	_edit.grab_focus()
+	_edit.select_all()
+
+
+func end_rename() -> void:
+	if is_instance_valid(_edit):
+		_edit.queue_free()
+	_edit = null
+	ui._refresh()
+
+
+func editing() -> bool:
+	return is_instance_valid(_edit)
+
+
 func _install(o: String) -> void:
 	var why := Career.install(int(fit_ship()["uid"]), o, ui.station_id)
 	warn(why)
@@ -235,7 +276,12 @@ func _draw_ships(x0: float, rx: float, top: float, sel: Dictionary) -> void:
 	ui.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	var ny := top + 214.0
 	var title := str(sh["name"]) if not sh.is_empty() else str(h["name"])
-	ui._t(Vector2(dx, ny), UIStyle.fit(Data.font_talk, title.to_upper(), 30, dw), 30, Color(WHITE, b), true)
+	if is_instance_valid(_edit):
+		_edit.position = Vector2(dx - 4, ny - 30)
+		_edit.size = Vector2(dw, 40)
+		ui.draw_line(Vector2(dx, ny + 8), Vector2(dx + dw, ny + 8), Color(UIStyle.GOLD, 0.8 * b), 2.0)
+	else:
+		ui._t(Vector2(dx, ny), UIStyle.fit(Data.font_talk, title.to_upper(), 30, dw), 30, Color(WHITE, b), true)
 	var mk: String = h.get("maker", "common")
 	var cls := str(h["name"]).to_upper() + "   " if not sh.is_empty() else ""
 	var cw: float = ui._t(Vector2(dx, ny + 28), cls, 20, Color(DIM, b))
@@ -279,6 +325,7 @@ func _draw_ships(x0: float, rx: float, top: float, sel: Dictionary) -> void:
 				bx += _button(Vector2(bx, by), "PARK HERE", true, WHITE, func(): Career.park_ship(int(sh["uid"]), ui.station_id))
 			elif sh["at"] == ui.station_id:
 				bx += _button(Vector2(bx, by), "TAKE ALONG", true, WHITE, func(): Career.take_ship(int(sh["uid"])))
+		bx += _button(Vector2(bx, by), "RENAME", true, WHITE, _rename.bind(sh))
 		var why := Career.can_sell_ship(sh)
 		var label := "SELL  %s CR" % Career.fmt(Career.ship_value(sh)) if why == "" else why
 		if sh["at"] == "" or sh["at"] == ui.station_id:

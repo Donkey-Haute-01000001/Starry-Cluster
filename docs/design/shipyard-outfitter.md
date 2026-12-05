@@ -73,7 +73,7 @@ All questions answered. Mock signed 2026-12-05.
 - Logic: `scripts/fleet.gd` (space, mounts, why it won't fit, built def per ship as `own_<uid>`); `Career.fleet` / `flagship` save with the career; buy, sell, fly this, park, take along, install, remove; full refund till undock.
 - Page: `scripts/yard_page.gd`, SHIPS + FIT tabs only where a yard is. List left, picked thing right: current > new in green/red, space bars with the pick's cost in gold (red if over), the reason it won't fit on the verb.
 - Flight: undock refits the flagship; ships with you fly as escorts; parked ships stay.
-- Not yet: rename a ship (baseline).
+- RENAME on any ship you own (SHIPS tab): types in place of the title, Enter keeps, Esc drops; the rig's name is on your ID too.
 - Look shots: `--merchant-test --look=ships_<st>,fit_<st>,fleet_<st>`.
 
 ## Later (not this build)
