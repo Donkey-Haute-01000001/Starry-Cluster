@@ -63,7 +63,7 @@ Light Turret
 5. ~~Where steps sell~~ **Picked: root anywhere, each line one faction's** (2026-12-05). Pick a line, pick a side. Top step needs standing with that faction.
 6. ~~Names~~ **Picked: sign the drafts, name per zone later** (2026-12-05).
 
-## Draft: outfit trees (24 lines)
+## Draft: outfit trees (26 lines)
 
 Root (sold widely) | Line A (maker): step 2, top | Line B (maker): step 2, top
 --- | --- | ---
@@ -78,8 +78,9 @@ Armour Plate | Compact: Slag Plate, Ore Mantle | Dynasty: Boarding Plate, Fortre
 Cargo Pod | Charter: Cargo Spine, Freight Spine | League: Bonded Hold, Galleass Hold
 Crew Quarters | Dynasty: Barracks, Marine Barracks | League: Passenger Berth, Luxury Bunk Room
 Scanner | Pirates: Hold Sniffer, Black Ledger | Remnant: Imperial Eye, Augur Array
+Armory (added 2026-12-05, tree audit) | Dynasty: Boarding Axes, Breach Kit | Navy: Security Station, Lockdown Grid
 
-(11 roots x 2 lines. Smuggler's Hold, Company Shield and Mining Laser stay signatures outside the trees. Lines per maker: League 3, Navy 3, Dynasty 3, the rest 1-2.)
+(12 roots x 2 lines; Armory added by the tree audit. Smuggler's Hold, Company Shield and Mining Laser stay signatures outside the trees. Lines per maker: Navy 4, Dynasty 4, League 3, the rest 1-2.)
 
 ## Draft: hull roster (42)
 
