@@ -96,3 +96,21 @@ Armory (added 2026-12-05, tree audit) | Dynasty: Boarding Axes, Breach Kit | Nav
 | Miners' Compact / belt | Light Gunboat | Claim Miner, Salvage Freighter | Ore Barge | |
 | Free Ports / pirates | Raider | Marauder | Pirate Frigate | |
 | Nomad arks | Ark Skiff | Herd Tender | | Ark |
+
+## Roles and class words (picked 2026-12-05, Vishnu)
+
+Every hull shows its **model name** (from its maker) on top and its **class word** on the line below. Class words never double as names. Ladders are shared game-wide; each faction adds 1-2 signature hulls with one-off names.
+
+| Ladder | Light | Medium | Heavy | Capital |
+| --- | --- | --- | --- | --- |
+| Warship | Gunboat | Frigate | Destroyer | Cruiser |
+| Hauler | Rig | Freighter | Bulk Freighter | Superfreighter |
+
+- **Gunboat:** cannons only, no turrets, made to strafe; jumps alone (Fay, Mersham, Light Gunboat). Small ships lean on cannons, big ones on turrets.
+- **Destroyer:** one big forward gun or torpedoes; kills big ships. Comes stock with a torpedo rack. Launchers need only weapon space, so any rung with room can fit them.
+- **Hauler:** one ladder. No runner role; the Merchant League sells the fastest variants and some endgame haulers as specials.
+- **Fighters:** live in bays only; launch and intercept, can't jump alone. Bays are an outfit on any frigate-size or bigger hull (1-2 fighters); dedicated carrier hulls (heavy, capital) hold many.
+- **Boarders:** a fit (marine barracks + grapple outfits on frigate+), not a ladder. Dynasty sells boarding hulls as signatures.
+- **Dredgers** (mining, salvage): a fit on a hauler (mining laser, tow rig, salvage arm). Miners' Compact and belt sell signature work hulls.
+
+Today's names to change: Corvette -> a Frigate; Long Hauler -> a Bulk Freighter with a Charter model name; "skiff", "lancer", "interceptor" are model names or go. Model names are picked per zone (see above).
