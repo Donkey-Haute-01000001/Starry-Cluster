@@ -52,11 +52,12 @@ We lack: all of the above. Also missing, flagged: **ship storage** (park a ship 
 3. ~~Where~~ **Picked: stock by place** (Vishnu 2026-12-04: "reasons to go out and shop at various places. and unique ships and outfits and stuff in each factions zone... make sure that implementation works game wide.") Hesper March: Bones full yard, Saltgate belt hulls + armour + turrets, Amber's black-market weapons.
    Game-wide build: every hull and outfit carries a maker (faction) tag; every station lists which makers it stocks. New zones add stations and makers, no code.
 3b. ~~Faction difference~~ **Picked: own hulls + 2-3 signature outfits** (2026-12-04). Common outfits sold widely; each faction adds a hull line and a few outfits only found in its zone.
-4. Outfit list for Hesper March (draft):
+4. ~~Outfit list~~ **Picked: the list below is the interim set, enough for the opening** (Vishnu 2026-12-04: "an interim version... just enough for the intro. lets get a real tree to each thing as well."):
    - Common: Light Turret, Flak Turret, Pulse Cannon, Ion Launcher, Torpedo Rack, Small Thruster, Big Thruster, Shield Booster, Armour Plate, Cargo Pod (+10 t), Crew Quarters (+4 bunks), Scanner (see a target's hold and crew).
    - Charter (Bones): Cargo Spine (+25 t, heavy), Company Shield (cheap, weak).
    - Belt (Saltgate): Slag Plate (cheap heavy armour from the smelter), Mining Laser (short-range turret, hits hard).
    - Black market (Amber's): Smuggler's Hold (cargo customs scans miss), Scrap Autocannon (pirate gun).
+4b. Every outfit gets a real tree past the opening. Shape of the tree: TBD (card). Note: replaces the old "no tiers" line in combat-fitting.md once picked.
 5. Hull list and prices against the 40,000 loan.
 6. Presets: named loadouts, or one AUTO-FIT button.
 7. Sell value after you undock.
