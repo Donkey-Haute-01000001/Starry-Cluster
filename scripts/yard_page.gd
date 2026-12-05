@@ -366,19 +366,21 @@ func _draw_ships(x0: float, rx: float, top: float, sel: Dictionary) -> void:
 	for i in 3:
 		var pl: Array = pools[i]
 		var px := dx + 104.0 + i * c3
-		_num_word(Vector2(px, ly), "%d/%d" % [su[pl[1]], pl[2]], pl[0], UIStyle.GREEN, b)
+		var fill := clampf(float(su[pl[1]]) / maxf(1.0, float(pl[2])), 0, 1)
+		var fc := _fill_col(fill)
+		_num_word(Vector2(px, ly), "%d/%d" % [su[pl[1]], pl[2]], pl[0], fc, b)
 		var bar := Rect2(px, ly + 6, c3 - 16, 3)
 		ui.draw_rect(bar, Color(1, 1, 1, 0.08 * b))
-		ui.draw_rect(Rect2(bar.position, Vector2(bar.size.x * clampf(float(su[pl[1]]) / maxf(1.0, float(pl[2])), 0, 1), bar.size.y)), Color(UIStyle.GREEN, 0.8 * b))
+		ui.draw_rect(Rect2(bar.position, Vector2(bar.size.x * fill, bar.size.y)), Color(fc, 0.8 * b))
 	ui._t(Vector2(dx, ly + 30), "MOUNTS", 18, Color(DIM, b))
-	var mw := _num_word(Vector2(dx + 104, ly + 30), str(mt["gun"]), "GUN", UIStyle.GREEN, b)
-	_num_word(Vector2(dx + 104 + mw + 24, ly + 30), str(mt["turret"]), "TURRET", UIStyle.GREEN, b)
+	var mw := _num_word(Vector2(dx + 104, ly + 30), str(mt["gun"]), "GUN", WHITE, b, true)
+	_num_word(Vector2(dx + 104 + mw + 24, ly + 30), str(mt["turret"]), "TURRET", WHITE, b, true)
 	# Crew: hands you pay weekly. On your flagship, one of them is you.
 	var crew := int(h.get("crew", 1))
 	var paid := crew - (1 if not sh.is_empty() and sh == Career.flag_ship() else 0)
 	ui._t(Vector2(dx, ly + 60), "CREW", 18, Color(DIM, b))
-	var hw := _num_word(Vector2(dx + 104, ly + 60), str(crew), "HANDS", UIStyle.GREEN, b)
-	_num_word(Vector2(dx + 104 + hw + 24, ly + 60), Career.fmt(paid * Data.CREW_WAGE), "CR/WK", RED, b)
+	var hw := _num_word(Vector2(dx + 104, ly + 60), str(crew), "HANDS", WHITE, b, true)
+	_num_word(Vector2(dx + 104 + hw + 24, ly + 60), Career.fmt(paid * Data.CREW_WAGE), "CR/WK", WHITE, b, true)
 	# Verbs, bottom of the column.
 	var by := ui.size.y - 172.0
 	var bx := dx
@@ -403,9 +405,15 @@ func _draw_ships(x0: float, rx: float, top: float, sel: Dictionary) -> void:
 
 
 ## A stat as current then new: the new number green if better, red if worse.
+## How full a space pool is: green roomy, yellow filling, red full.
+const YELLOW := Color(1.0, 0.9, 0.35)
+func _fill_col(f: float) -> Color:
+	return RED if f >= 0.999 else (YELLOW if f >= 0.7 else UIStyle.GREEN)
+
+
 ## A lit number with a quiet word after it ("8/60 OUTFIT"). Returns the width.
-func _num_word(p: Vector2, num: String, word: String, col: Color, a: float) -> float:
-	var w: float = ui._t(p, num, 20, Color(col, a))
+func _num_word(p: Vector2, num: String, word: String, col: Color, a: float, glow := false) -> float:
+	var w: float = ui._t(p, num, 20, Color(col, a), glow)
 	return w + ui._t(Vector2(p.x + w + 6, p.y), word, 14, Color(DIM, a)) + 6.0
 
 
