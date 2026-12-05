@@ -46,7 +46,7 @@ We lack: all of the above. Also missing, flagged: **ship storage** (park a ship 
 
 ## Open questions (cards, one at a time)
 
-1. The liened rig: can you sell or trade it in while you owe the Charter?
+1. ~~Liened rig~~ **Picked: can't sell it until the loan is paid** (Vishnu 2026-12-04). Outfits open now; a new flagship comes with owner-operator.
 2. One ship at a time, or a fleet you own (who flies the second ship)?
 3. Which stations have a shipyard, which an outfitter, and what each stocks.
 4. The outfit list above: cut, add, rename.
