@@ -39,6 +39,8 @@ var ace := false              ## jinks under fire (pilot friend)
 var accuracy := 1.0           ## multiplies weapon spread (gunner friend: lower is better)
 var traverse_mult := 1.0      ## multiplies turret traverse speed
 var ion_t := 0.0              ## seconds left with engines knocked out by an ion hit
+var ion_immune_t := 0.0       ## seconds left shrugging off ion (after a launcher stun wears off)
+var _ion_immune_next := 0.0
 var hull_floor := 0.0         ## story ships: hull never drops below this fraction
 var hold_fire := false        ## story: guns cold (ceasefire, hails)
 var damage_taken := 0.0       ## running total, for scenes that score a fight
@@ -164,9 +166,13 @@ func _physics_process(delta: float) -> void:
 	if ion_t > 0.0:
 		# Engines dead: no thrust at all, just a slow drift down.
 		ion_t -= delta
+		if ion_t <= 0.0 and _ion_immune_next > 0.0:
+			ion_immune_t = _ion_immune_next
+			_ion_immune_next = 0.0
 		velocity = velocity.move_toward(Vector2.ZERO, 20.0 * delta)
 		thrust_out = Vector2.ZERO
 	else:
+		ion_immune_t = maxf(0.0, ion_immune_t - delta)
 		_apply_thrust(delta)
 	position += velocity * delta
 
@@ -363,8 +369,12 @@ func recover() -> void:
 
 
 ## An ion bolt: shields soak a little, then the engines go dead for a while.
-func ion_hit(seconds: float) -> void:
+## immune > 0 (the ion launcher): after the stall wears off, more ion does nothing for that long. No stun-lock.
+func ion_hit(seconds: float, immune := 0.0) -> void:
+	if ion_immune_t > 0.0:
+		return
 	ion_t = maxf(ion_t, seconds)
+	_ion_immune_next = maxf(_ion_immune_next, immune)
 	var had := shields > 0.0
 	shields = maxf(0.0, shields - max_shields * 0.5)
 	_shield_flash = 1.0

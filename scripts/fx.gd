@@ -35,6 +35,7 @@ func spawn_projectile(pos: Vector2, angle: float, w: Dictionary, shooter: Ship, 
 		"color": w["color"],
 		"size": w["size"],
 		"ion": w.get("ion", 0.0),
+		"ion_immune": w.get("ion_immune", 0.0),
 	})
 	particles.append({"pos": pos, "vel": shooter.velocity + dir * 60.0, "life": 0.08, "max": 0.08,
 		"color": w["color"].lightened(0.5), "size": w["size"] + 2.0})
@@ -160,7 +161,7 @@ func _physics_process(delta: float) -> void:
 				if p["torp"]:
 					_torp_blast(p, closest, ships, ship)
 				if p["ion"] > 0.0:
-					ship.ion_hit(p["ion"])
+					ship.ion_hit(p["ion"], p.get("ion_immune", 0.0))
 				spawn_sparks(closest, p["color"], 3)
 				hit = true
 				break

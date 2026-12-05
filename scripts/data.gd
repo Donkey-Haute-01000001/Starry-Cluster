@@ -117,7 +117,7 @@ var weapons := {
 	"ion_cannon": {
 		"name": "Ion Bolt", "kind": "secondary",
 		"damage": 6.0, "cooldown": 3.5, "energy": 40.0, "speed": 760.0, "range": 900.0,
-		"gimbal": 20.0, "spread": 0.0, "color": Color(0.7, 0.5, 1.0), "size": 6.0, "ion": 3.0,
+		"gimbal": 20.0, "spread": 0.0, "color": Color(0.7, 0.5, 1.0), "size": 6.0, "ion": 1.5, "ion_immune": 4.0,
 	},
 	"torpedo": {
 		"name": "Torpedo", "kind": "secondary",
@@ -177,7 +177,7 @@ var hulls := {
 		"mounts": [
 			{"pos": Vector2(4, 0), "weapon": "light_turret"},
 		],
-		"secondaries": ["ion_cannon", "torpedo"],
+		"secondaries": [],
 	},
 	# The old friend's ships, one per role. Picked by Dez's background.
 	"friend_gunboat": {
@@ -325,8 +325,8 @@ var outfits := {
 		"desc": "Slow, fat bursts. Fighters hate it."},
 	"pulse_cannon": {"name": "Pulse Cannon", "maker": "common", "cat": "weapon", "space": 4, "price": 3000, "weapon": "pulse_cannon",
 		"desc": "Forward gun. Long reach, hits hard. Gun mounts only."},
-	"ion_launcher": {"name": "Ion Launcher", "maker": "common", "cat": "weapon", "space": 4, "price": 3500, "weapon": "ion_cannon",
-		"desc": "Stalls a ship's engines for a few seconds."},
+	"ion_launcher": {"name": "Ion Launcher", "maker": "black", "cat": "weapon", "space": 8, "price": 7500, "weapon": "ion_cannon",
+		"desc": "Faithful make, come down the back channels. Stalls a ship's engines a moment, then it shrugs ion off a while."},
 	"torpedo_rack": {"name": "Torpedo Rack", "maker": "common", "cat": "weapon", "space": 5, "price": 4000, "weapon": "torpedo",
 		"desc": "Six torpedoes. Restocked free at any dock."},
 	"small_thruster": {"name": "Small Thruster", "maker": "common", "cat": "engine", "space": 4, "price": 2500, "thrust": 0.15,

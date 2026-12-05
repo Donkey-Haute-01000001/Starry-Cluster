@@ -1230,6 +1230,13 @@ func _yard_checks() -> void:
 		ok = ok and Fleet.fits(h, Fleet.stock_fit(h))
 	Checks.check(ok, "yard: every hull's stock fit fits its own space")
 	Checks.check(Career.can_sell_ship(Career.fleet[0]) != "", "yard: the liened rig can't be sold")
+	Checks.check(not "ion_launcher" in Fleet.stock_fit("light_freighter") and Data.outfits["ion_launcher"]["maker"] == "black", "ion: no freighter starts with it; black market only")
+	if is_instance_valid(player):
+		var it0: float = player.ion_t
+		player.ion_immune_t = 4.0
+		player.ion_hit(1.5, 4.0)
+		Checks.check(player.ion_t == it0, "ion: a ship that just shook off a stall ignores more ion (no stun-lock)")
+		player.ion_immune_t = 0.0
 	var c0 := Career.credits
 	Career.credits = 200000
 	var c1 := Career.credits
@@ -1439,7 +1446,8 @@ func _run_merchant_test() -> void:
 					player.in_fire_aimed = false
 					print("[turret] foe hull=%d/%d shields=%d" % [int(foe.hull_hp), int(foe.max_hull), int(foe.shields)])
 					_shot("look_turret_flak")
-					# Ion bolt, then a torpedo.
+					# Ion bolt, then a torpedo (the rig carries no launchers now: lend it two for the shot).
+					player.secondaries = [{"weapon": Data.weapons["ion_cannon"], "cooldown": 0.0, "ammo": -1}, {"weapon": Data.weapons["torpedo"], "cooldown": 0.0, "ammo": Data.weapons["torpedo"].get("ammo", -1)}]
 					player.in_turn = 0.0
 					player.rotation = (foe.global_position - player.global_position).angle()
 					player.aim_point = foe.global_position
