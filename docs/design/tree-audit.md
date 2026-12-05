@@ -38,7 +38,7 @@
 2. **Step trade-off rule** **Picked: more space and price** (2026-12-05). Step 2 about +50% effect for +30% space; top step about +100% for +60%.
 3. **Armory as the 12th root** **Picked: attack + defence lines** (2026-12-05). Root: Armory (marines hit harder). Dynasty: boarding gear. Navy: security stations that hold off boarders.
 4. **Faction troops** **Picked: shared trunk, faction elites** (2026-12-05). Spacer, roles and ranks shared; each origin's elite rank is its own troop (e.g. a Dynasty marine elite), hired or trained only with standing.
-5. **How rank is earned**: XP from fights and boardings, plus a fee at a station.
+5. **How rank is earned** **Picked: XP from action + a fee at a dock** (2026-12-05). Fights, boardings and runs give XP; promote at any station for a fee; you pick the role at the Spacer step.
 6. **Prize ships**: keep a boarded ship if you have the crew for it (with piracy).
 
 Flags only: standing system (needed by 1-4 gating), carriers need sorties, sickbay, rations for morale.
