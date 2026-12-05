@@ -34,6 +34,9 @@ static func has_fit(sid: String) -> bool:
 	return not Fleet.yard_outfits(sid).is_empty()
 
 
+const SIZE_OF := {"RIG": 1, "GUNBOAT": 1, "FREIGHTER": 2, "FRIGATE": 2, "BULK FREIGHTER": 3, "DESTROYER": 3, "SUPERFREIGHTER": 4, "CRUISER": 4}
+
+
 func _maker_col(m: String) -> Color:
 	if m == "black":
 		return Color(0.86, 0.8, 0.68)   # bone: red stays "can't"
@@ -328,8 +331,17 @@ func _draw_ships(x0: float, rx: float, top: float, sel: Dictionary) -> void:
 	# Maker and class always lit, so who built it and how big it is read at a glance.
 	var model := str(h["name"]).to_upper() + "   " if not sh.is_empty() and str(sh["name"]).to_upper() != str(h["name"]).to_upper() else ""
 	var cw: float = ui._t(Vector2(dx, ny + 28), model, 20, Color(DIM, b))
-	cw += ui._t(Vector2(dx + cw, ny + 28), Data.MAKERS.get(mk, ["", ""])[1] + "   ", 20, Color(_maker_col(mk), b))
-	ui._t(Vector2(dx + cw, ny + 28), str(h.get("class", "")), 20, Color(WHITE, b), true)
+	var mcol := _maker_col(mk)
+	cw += ui._t(Vector2(dx + cw, ny + 28), Data.MAKERS.get(mk, ["", ""])[1] + "   ", 20, Color(mcol, b))
+	cw += ui._t(Vector2(dx + cw, ny + 28), str(h.get("class", "")), 20, Color(mcol.lightened(0.35), b), true)
+	# Size pips: light 1 .. capital 4.
+	var size := int(SIZE_OF.get(str(h.get("class", "")), 1))
+	for i in 4:
+		var pr := Rect2(dx + cw + 14 + i * 12, ny + 13, 8, 14)
+		if i < size:
+			ui.draw_rect(pr, Color(mcol, 0.9 * b))
+		else:
+			ui.draw_rect(pr, Color(DIM, 0.6 * b), false, 1.0)
 	var dh: float = Neon.draw(ui, Data.font_talk, Vector2(dx, ny + 40), Neon.parse(str(h.get("desc", ""))), dw, 20, BODY, b * 0.9, 1e9, false, 2)
 	# Current (your flagship) against this one.
 	var cur := Fleet.stats(Fleet.ship_def(Career.flag_ship()))
@@ -349,14 +361,24 @@ func _draw_ships(x0: float, rx: float, top: float, sel: Dictionary) -> void:
 		_stat(Vector2(cx + 104, cy), cur[rw[1]], nw[rw[1]], comp, b)
 	var ly := sy + 3 * 30.0 + 8.0
 	ui._t(Vector2(dx, ly), "SPACE", 18, Color(DIM, b))
-	ui._t(Vector2(dx + 104, ly), UIStyle.fit(Data.font_talk, "%d/%d OUTFIT  %d/%d WEAPON  %d/%d ENGINE" % [su["outfit"], sp[0], su["weapon"], sp[1], su["engine"], sp[2]], 18, dw - 104), 18, Color(WHITE, b))
+	var c3 := (dw - 104.0) / 3.0
+	var pools := [["OUTFIT", "outfit", sp[0]], ["WEAPON", "weapon", sp[1]], ["ENGINE", "engine", sp[2]]]
+	for i in 3:
+		var pl: Array = pools[i]
+		var px := dx + 104.0 + i * c3
+		_num_word(Vector2(px, ly), "%d/%d" % [su[pl[1]], pl[2]], pl[0], UIStyle.GREEN, b)
+		var bar := Rect2(px, ly + 6, c3 - 16, 3)
+		ui.draw_rect(bar, Color(1, 1, 1, 0.08 * b))
+		ui.draw_rect(Rect2(bar.position, Vector2(bar.size.x * clampf(float(su[pl[1]]) / maxf(1.0, float(pl[2])), 0, 1), bar.size.y)), Color(UIStyle.GREEN, 0.8 * b))
 	ui._t(Vector2(dx, ly + 30), "MOUNTS", 18, Color(DIM, b))
-	ui._t(Vector2(dx + 104, ly + 30), "%d GUN   %d TURRET" % [mt["gun"], mt["turret"]], 22, Color(WHITE, b))
+	var mw := _num_word(Vector2(dx + 104, ly + 30), str(mt["gun"]), "GUN", UIStyle.GREEN, b)
+	_num_word(Vector2(dx + 104 + mw + 24, ly + 30), str(mt["turret"]), "TURRET", UIStyle.GREEN, b)
 	# Crew: hands you pay weekly. On your flagship, one of them is you.
 	var crew := int(h.get("crew", 1))
 	var paid := crew - (1 if not sh.is_empty() and sh == Career.flag_ship() else 0)
 	ui._t(Vector2(dx, ly + 60), "CREW", 18, Color(DIM, b))
-	ui._t(Vector2(dx + 104, ly + 60), "%d   %s CR/WK" % [crew, Career.fmt(paid * Data.CREW_WAGE)], 22, Color(WHITE, b))
+	var hw := _num_word(Vector2(dx + 104, ly + 60), str(crew), "HANDS", UIStyle.GREEN, b)
+	_num_word(Vector2(dx + 104 + hw + 24, ly + 60), Career.fmt(paid * Data.CREW_WAGE), "CR/WK", RED, b)
 	# Verbs, bottom of the column.
 	var by := ui.size.y - 172.0
 	var bx := dx
@@ -381,6 +403,12 @@ func _draw_ships(x0: float, rx: float, top: float, sel: Dictionary) -> void:
 
 
 ## A stat as current then new: the new number green if better, red if worse.
+## A lit number with a quiet word after it ("8/60 OUTFIT"). Returns the width.
+func _num_word(p: Vector2, num: String, word: String, col: Color, a: float) -> float:
+	var w: float = ui._t(p, num, 20, Color(col, a))
+	return w + ui._t(Vector2(p.x + w + 6, p.y), word, 14, Color(DIM, a)) + 6.0
+
+
 func _stat(p: Vector2, cur: int, nw: int, comp: bool, a: float) -> void:
 	if not comp or cur == nw:
 		ui._t(p, Career.fmt(nw), 22, Color(WHITE, a))
