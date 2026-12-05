@@ -41,6 +41,9 @@ var traverse_mult := 1.0      ## multiplies turret traverse speed
 var ion_t := 0.0              ## seconds left with engines knocked out by an ion hit
 var ion_immune_t := 0.0       ## seconds left shrugging off ion (after a launcher stun wears off)
 var _ion_immune_next := 0.0
+var ion_charge := 0.0         ## launcher hits built up; stalls at ion_cap, bleeds off over time
+var ion_cap := 1              ## hits to stall: bigger hulls hold more (gunboat 1 .. cruiser 8)
+const ION_BLEED := 0.35       ## charge lost per second
 var hull_floor := 0.0         ## story ships: hull never drops below this fraction
 var hold_fire := false        ## story: guns cold (ceasefire, hails)
 var damage_taken := 0.0       ## running total, for scenes that score a fight
@@ -114,6 +117,8 @@ func setup(id: String, p_team: int, p_main: Node) -> void:
 	energy_regen = def["energy_regen"]
 	turn_rate = deg_to_rad(def["turn"])
 	radius = def["radius"]
+	ion_cap = int(def.get("ion_hits", 1 if radius < 20.0 else (2 if radius < 30.0 else (4 if radius < 45.0 else 8))))
+	ion_charge = 0.0
 	secondaries.clear()
 	for sid in def.get("secondaries", []):
 		var sw: Dictionary = Data.weapons[sid]
@@ -173,6 +178,7 @@ func _physics_process(delta: float) -> void:
 		thrust_out = Vector2.ZERO
 	else:
 		ion_immune_t = maxf(0.0, ion_immune_t - delta)
+		ion_charge = maxf(0.0, ion_charge - ION_BLEED * delta)
 		_apply_thrust(delta)
 	position += velocity * delta
 
@@ -373,10 +379,19 @@ func recover() -> void:
 func ion_hit(seconds: float, immune := 0.0) -> void:
 	if ion_immune_t > 0.0:
 		return
+	var had := shields > 0.0
+	if immune > 0.0:
+		# Launcher ion builds up: a big hull soaks several hits before the engines die.
+		ion_charge += 1.0
+		shields = maxf(0.0, shields - max_shields * 0.5 / ion_cap)
+		if ion_charge < float(ion_cap) - 0.01:
+			_shield_flash = 1.0
+			return
+		ion_charge = 0.0
+	else:
+		shields = maxf(0.0, shields - max_shields * 0.5)
 	ion_t = maxf(ion_t, seconds)
 	_ion_immune_next = maxf(_ion_immune_next, immune)
-	var had := shields > 0.0
-	shields = maxf(0.0, shields - max_shields * 0.5)
 	_shield_flash = 1.0
 	if is_player and had and shields <= 0.0:
 		Sfx.play("shield_break", -2.0)

@@ -1237,6 +1237,13 @@ func _yard_checks() -> void:
 		player.ion_hit(1.5, 4.0)
 		Checks.check(player.ion_t == it0, "ion: a ship that just shook off a stall ignores more ion (no stun-lock)")
 		player.ion_immune_t = 0.0
+		var cap0: int = player.ion_cap
+		player.ion_cap = 8
+		player.ion_charge = 0.0
+		player.ion_hit(1.5, 4.0)
+		Checks.check(player.ion_t == it0 and player.ion_charge > 0.5, "ion: one hit only builds charge on a cruiser-size hull")
+		player.ion_cap = cap0
+		player.ion_charge = 0.0
 	var c0 := Career.credits
 	Career.credits = 200000
 	var c1 := Career.credits
