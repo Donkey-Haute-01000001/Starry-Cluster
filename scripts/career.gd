@@ -1,5 +1,7 @@
 extends Node
 
+const Fleet = preload("res://scripts/fleet.gd")
+
 const TALLY_FORK := false  ## Tally's job offer: Scrapper/Pirate starts only
 ## The player's career state: money, the Charter loan, cargo, time, jobs and
 ## story flags. An autoload, so it survives jumping between systems.
@@ -36,6 +38,9 @@ var comms_log: Array = []         ## every comms line this career: [day, speaker
 var contacts := {}          ## speaker -> true, everyone who has talked to you
 var _once := {}             ## friend lines that only play once
 var _prices := {}           ## station id -> good id -> price this week
+var fleet: Array = []       ## ships you own (fleet.gd); flagship is fleet[flagship]
+var flagship := 0
+var _fresh := {}            ## bought since you docked: key -> count (full refund till undock)
 
 
 func start_merchant(p_friend: Dictionary = {}, p_pilot: Dictionary = {}) -> void:
@@ -54,7 +59,10 @@ func start_merchant(p_friend: Dictionary = {}, p_pilot: Dictionary = {}) -> void
 	cargo = {}
 	paid = {}
 	job_cargo = {}
-	cargo_capacity = Data.hulls["light_freighter"]["cargo"]
+	fleet = Fleet.new_fleet(str(pilot["rig"]))
+	flagship = 0
+	_fresh = {}
+	recompute_fleet()
 	day = 0.0
 	next_payment_day = 7.0
 	strikes = 0
@@ -87,8 +95,9 @@ func week() -> int:
 
 
 func _weekly_payment() -> void:
+	var had_loan := loan_balance > 0
 	_pay_wages()
-	if loan_balance <= 0:
+	if loan_balance <= 0 or not had_loan:   # a fresh wage loan isn't due till next week
 		return
 	var due := mini(Data.LOAN_WEEKLY, loan_balance)
 	var owed := mini(due + arrears, loan_balance)
@@ -246,6 +255,10 @@ func pay_extra(amount: int) -> void:
 
 func _paid_off() -> void:
 	loan_balance = 0
+	for sh in fleet:
+		sh["liened"] = false   # the rig is yours; a later wage loan doesn't take it back
+	if flags.get("paid_off", false):
+		return   # a wage loan cleared: no second ceremony
 	flags["paid_off"] = true
 	flags["papers"] = true
 	say("Charlie", Data.charlie["paid_off"])
@@ -254,6 +267,17 @@ func _paid_off() -> void:
 
 ## Bar captains are on weekly contracts. No pay, and they walk.
 func _pay_wages() -> void:
+	# Hands on your own ships (ES style): every ship with you, less you.
+	# Can't cover it: the Charter fronts the rest at a steep rate, on the lien
+	# (Vishnu 2026-12-04, "you automatically take a loan at a high interest rate").
+	var w := fleet_wages()
+	if w > 0:
+		var short := maxi(0, w - credits)
+		credits = maxi(0, credits - w)
+		if short > 0:
+			var add := int(short * (1.0 + Data.WAGE_LOAN_INTEREST))
+			loan_balance += add
+			say("Charlie", Data.charlie["wages_loan"] % _fmt(add), true)
 	for id in crew.keys():
 		var c: Dictionary = Data.captains[id]
 		if credits >= c["wage"]:
@@ -499,8 +523,10 @@ func job_load(j: Dictionary) -> String:
 
 ## Spare bunks: the hull's bunks less the crew it needs and fares aboard.
 func bunks_free() -> int:
-	var h: Dictionary = Data.hulls["light_freighter"]
-	var n: int = int(h.get("bunks", 0)) - int(h.get("crew", 1))
+	var n := 0
+	for sh in ships_with_you():
+		var d := Fleet.ship_def(sh)
+		n += int(d.get("bunks", 0)) - int(d.get("crew", 1))
 	for j in jobs:
 		n -= int(j.get("fares", 0))
 	return n
@@ -730,8 +756,7 @@ func _meet_friend() -> void:
 	var role: Dictionary = Data.friend_roles[friend["role"]]
 	var mem: Dictionary = Data.friend_memories[friend["memory"]]
 	say(friend["name"], Data.FRIEND_MEETING % [player_name(), mem["memory"], role["ship"]])
-	if friend["role"] == "trader":
-		cargo_capacity += Data.hulls[role["hull"]].get("cargo", 0)
+	recompute_fleet()
 	friend_joined.emit()
 	friend_say("joined")
 
@@ -871,7 +896,7 @@ func prize_share(keep: float) -> int:
 const SAVE_DIR := "user://careers/"
 const LEGACY_PATH := "user://merchant_save.txt"
 const SAVE_KEYS := ["credits", "loan_balance", "strikes", "arrears", "cargo", "paid", "job_cargo", "cargo_capacity", "day",
-	"next_payment_day", "system_id", "jobs", "flags", "objective", "friend", "crew", "visited", "_once", "_prices", "pilot", "comms_log", "contacts"]
+	"next_payment_day", "system_id", "jobs", "flags", "objective", "friend", "crew", "visited", "_once", "_prices", "pilot", "comms_log", "contacts", "fleet", "flagship"]
 var resume_station := ""
 var slot := -1
 
@@ -995,8 +1020,189 @@ func load_game(n := -1) -> bool:
 	for k in SAVE_KEYS:
 		if d.has(k):
 			set(k, d[k])
+	if fleet.is_empty():   # careers from before the shipyard
+		fleet = Fleet.new_fleet(str(pilot.get("rig", "")))
+		flagship = 0
+	_fresh = {}
+	recompute_fleet()
 	resume_station = d.get("station", "")
 	slot = n
 	active = true
 	changed.emit()
 	return true
+
+
+# --- Fleet: shipyard and outfitter (docs/design/shipyard-outfitter.md) -------
+
+func flag_ship() -> Dictionary:
+	return fleet[clampi(flagship, 0, fleet.size() - 1)]
+
+
+func ships_with_you() -> Array:
+	return fleet.filter(func(sh): return sh["at"] == "")
+
+
+func ship_by_uid(uid: int) -> Dictionary:
+	for sh in fleet:
+		if int(sh["uid"]) == uid:
+			return sh
+	return {}
+
+
+## Hands you pay each week: crew on every ship with you, less you.
+func fleet_crew() -> int:
+	var n := -1
+	for sh in ships_with_you():
+		n += int(Data.hulls[sh["hull"]].get("crew", 1))
+	return maxi(0, n)
+
+
+func fleet_wages() -> int:
+	return fleet_crew() * Data.CREW_WAGE
+
+
+## Hold = every ship with you, plus Dez's hold if he's a trader.
+func recompute_fleet() -> void:
+	var cap := 0
+	for sh in ships_with_you():
+		cap += int(Fleet.ship_def(sh).get("cargo", 0))
+	if friend.get("met", false) and friend.get("role", "") == "trader":
+		cap += int(Data.hulls[Data.friend_roles["trader"]["hull"]].get("cargo", 0))
+	cargo_capacity = cap
+
+
+func _next_uid() -> int:
+	var m := 0
+	for sh in fleet:
+		m = maxi(m, int(sh["uid"]))
+	return m + 1
+
+
+## Buy a hull with its stock fit. It joins you; crew come with it.
+func buy_ship(station: String, hull_id: String) -> bool:
+	var price: int = Data.hulls[hull_id]["price"]
+	if credits < price or not Fleet.yard_hulls(station).has(hull_id):
+		return false
+	credits -= price
+	var uid := _next_uid()
+	fleet.append({"uid": uid, "hull": hull_id, "name": str(Data.hulls[hull_id]["name"]), "fit": Fleet.stock_fit(hull_id), "at": "", "liened": false})
+	_fresh["ship:%d" % uid] = 1
+	recompute_fleet()
+	changed.emit()
+	return true
+
+
+func can_sell_ship(sh: Dictionary) -> String:
+	if sh.get("liened", false) and loan_balance > 0:
+		return "ON THE CHARTER'S LIEN"
+	if fleet.size() <= 1:
+		return "YOUR ONLY SHIP"
+	return ""
+
+
+## What a ship sells for: the hull (its price covers the stock fit), plus
+## what you added, less stock you already sold. Full price if bought since you docked.
+func ship_value(sh: Dictionary) -> int:
+	var fresh: bool = _fresh.has("ship:%d" % int(sh["uid"]))
+	var v := Fleet.value_of(int(Data.hulls[sh["hull"]]["price"]), fresh)
+	var left: Array = sh["fit"].duplicate()
+	for o in Fleet.stock_fit(sh["hull"]):
+		if left.has(o):
+			left.erase(o)
+		else:
+			v -= Fleet.value_of(int(Data.outfits[o]["price"]), fresh)
+	var counts := {}
+	for o in left:
+		counts[o] = int(counts.get(o, 0)) + 1
+		v += outfit_value(sh, o, counts[o])
+	return maxi(0, v)
+
+
+func sell_ship(uid: int) -> bool:
+	var sh := ship_by_uid(uid)
+	if sh.is_empty() or can_sell_ship(sh) != "":
+		return false
+	credits += ship_value(sh)
+	var was_flag: bool = sh == flag_ship()
+	fleet.erase(sh)
+	if was_flag or flagship >= fleet.size():
+		flagship = 0
+	recompute_fleet()
+	changed.emit()
+	return true
+
+
+## Fly this one. The old flagship stays with you as an escort.
+func set_flagship(uid: int, station: String) -> void:
+	for i in fleet.size():
+		if int(fleet[i]["uid"]) == uid:
+			fleet[i]["at"] = ""
+			flagship = i
+	recompute_fleet()
+	changed.emit()
+
+
+## Park a ship at this yard, or take a parked one along.
+func park_ship(uid: int, station: String) -> void:
+	var sh := ship_by_uid(uid)
+	if sh.is_empty() or sh == flag_ship():
+		return
+	sh["at"] = station
+	recompute_fleet()
+	changed.emit()
+
+
+func take_ship(uid: int) -> void:
+	var sh := ship_by_uid(uid)
+	if not sh.is_empty():
+		sh["at"] = ""
+		recompute_fleet()
+		changed.emit()
+
+
+## The n-th copy of an outfit on a ship: full back if bought since you docked.
+func outfit_value(sh: Dictionary, o: String, nth := 1) -> int:
+	var fresh: bool = _fresh.has("ship:%d" % int(sh["uid"])) or (nth >= 1 and int(_fresh.get("o:%d:%s" % [int(sh["uid"]), o], 0)) >= nth)
+	return Fleet.value_of(int(Data.outfits[o]["price"]), fresh)
+
+
+func install(uid: int, o: String, station: String) -> String:
+	var sh := ship_by_uid(uid)
+	if sh.is_empty() or not Fleet.yard_outfits(station).has(o):
+		return "NOT SOLD HERE"
+	var why := Fleet.why_not(sh["hull"], sh["fit"], o)
+	if why != "":
+		return why
+	var price: int = Data.outfits[o]["price"]
+	if credits < price:
+		return "SHORT OF CREDITS"
+	credits -= price
+	sh["fit"].append(o)
+	var k := "o:%d:%s" % [uid, o]
+	_fresh[k] = int(_fresh.get(k, 0)) + 1
+	recompute_fleet()
+	changed.emit()
+	return ""
+
+
+## Take an outfit out and sell it back. A full hold can't lose its pods.
+func uninstall(uid: int, o: String) -> String:
+	var sh := ship_by_uid(uid)
+	if sh.is_empty() or not sh["fit"].has(o):
+		return ""
+	var tons := int(Data.outfits[o].get("cargo", 0))
+	if tons > 0 and sh["at"] == "" and cargo_free() < tons:
+		return "EMPTY THE HOLD FIRST"
+	var k := "o:%d:%s" % [uid, o]
+	credits += outfit_value(sh, o, int(_fresh.get(k, 0)))
+	if int(_fresh.get(k, 0)) > 0:
+		_fresh[k] = int(_fresh[k]) - 1
+	sh["fit"].erase(o)
+	recompute_fleet()
+	changed.emit()
+	return ""
+
+
+## Leaving the dock: what you bought is yours now (75% back from here on).
+func on_undock() -> void:
+	_fresh = {}

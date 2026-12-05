@@ -16,7 +16,7 @@ Newtonian, hard top speed per hull, ship-relative thrusters (W/S, A/D strafe, Q/
 
 ## Fitting
 
-Endless Sky space pools: outfit space with weapon/engine sub-limits, fixed gun and turret mount counts per hull. No tiers or random modifiers. Opening utilities: cargo pod, crew quarters, armory, scanner.
+Endless Sky space pools: outfit space with weapon/engine sub-limits, fixed gun and turret mount counts per hull. No random modifiers. Each outfit gets a branching tree past the opening (picked 2026-12-04). Shipyard + outfitter: see `shipyard-outfitter.md`.
 
 ## Fleet orders (Tab wheel, time slows)
 

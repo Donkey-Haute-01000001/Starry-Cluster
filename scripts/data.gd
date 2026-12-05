@@ -125,6 +125,18 @@ var weapons := {
 		"gimbal": 20.0, "spread": 0.0, "color": Color(1.0, 0.5, 0.3), "size": 4.0,
 		"torp": true, "ammo": 6, "blast": 55.0, "turn": 100.0,
 	},
+	# Outfitter weapons (shipyard-outfitter.md, interim set).
+	"flak_turret": {
+		"name": "Flak Turret", "kind": "turret",
+		"damage": 6.0, "cooldown": 0.2, "energy": 1.6, "speed": 900.0, "range": 560.0,
+		"traverse": 150.0, "spread": 4.0, "color": Color(1.0, 0.8, 0.45), "size": 2.2,
+		"flak": 64.0, "tracer": true,
+	},
+	"mining_laser": {
+		"name": "Mining Laser", "kind": "turret",
+		"damage": 15.0, "cooldown": 0.34, "energy": 4.0, "speed": 1500.0, "range": 380.0,
+		"traverse": 110.0, "spread": 1.0, "color": Color(1.0, 0.6, 0.25), "size": 3.0,
+	},
 	"pirate_turret": {
 		"name": "Rusty Turret", "kind": "turret",
 		"damage": 3.0, "cooldown": 0.1, "energy": 0.7, "speed": 1000.0, "range": 600.0,
@@ -153,6 +165,8 @@ var hulls := {
 	},
 	"light_freighter": {
 		"name": "Light Freighter", "sprite": "cargo", "role": "freighter",
+		"price": 40000, "maker": "charter", "space": [40, 16, 10],
+		"desc": "The Charter's workhorse. Every liened trucker in the March learned on one.",
 		"hull": 520.0, "shields": 260.0, "shield_regen": 18.0, "regen_delay": 3.0,
 		"accel": 210.0, "side_thrust": 0.25, "reverse_thrust": 0.3, "max_speed": 290.0, "turn": 110.0, "radius": 24.0,
 		"energy": 200.0, "energy_regen": 40.0, "cargo": 40, "bunks": 4, "crew": 1,
@@ -168,6 +182,8 @@ var hulls := {
 	# The old friend's ships, one per role. Picked by Dez's background.
 	"friend_gunboat": {
 		"name": "Light Gunboat", "sprite": "starsparrow", "role": "fighter",
+		"price": 32000, "maker": "belt", "space": [28, 12, 10], "cargo": 5, "bunks": 1, "crew": 1,
+		"desc": "Two guns and an engine. Belt crews fly them as escorts for the ore barges.",
 		"hull": 260.0, "shields": 180.0, "shield_regen": 20.0, "regen_delay": 2.0,
 		"accel": 480.0, "side_thrust": 0.55, "reverse_thrust": 0.5, "max_speed": 420.0, "turn": 240.0, "radius": 16.0,
 		"energy": 170.0, "energy_regen": 42.0,
@@ -182,6 +198,8 @@ var hulls := {
 	},
 	"friend_corvette": {
 		"name": "Corvette", "sprite": "scifighter", "role": "gunship",
+		"price": 70000, "maker": "charter", "space": [50, 24, 12], "cargo": 15, "bunks": 3, "crew": 2,
+		"desc": "Charter security, sold off when the contracts dried up. Still has the bracket for a company gun.",
 		"hull": 420.0, "shields": 260.0, "shield_regen": 22.0, "regen_delay": 2.5,
 		"accel": 300.0, "side_thrust": 0.35, "reverse_thrust": 0.35, "max_speed": 340.0, "turn": 150.0, "radius": 21.0,
 		"energy": 220.0, "energy_regen": 46.0,
@@ -197,6 +215,8 @@ var hulls := {
 	},
 	"salvage_freighter": {
 		"name": "Salvage Freighter", "sprite": "harbinger", "role": "freighter",
+		"price": 30000, "maker": "belt", "space": [36, 10, 8], "cargo": 30, "bunks": 3, "crew": 2,
+		"desc": "Welded from three wrecks. Ugly, slow and very hard to kill.",
 		"hull": 560.0, "shields": 160.0, "shield_regen": 14.0, "regen_delay": 3.0,
 		"accel": 200.0, "side_thrust": 0.25, "reverse_thrust": 0.3, "max_speed": 290.0, "turn": 100.0, "radius": 24.0,
 		"energy": 180.0, "energy_regen": 36.0,
@@ -217,6 +237,23 @@ var hulls := {
 		"engines": [Vector2(-22, -6), Vector2(-22, 6)],
 		"mounts": [
 			{"pos": Vector2(2, 0), "weapon": "light_turret"},
+		],
+	},
+	# Shipyard (shipyard-outfitter.md): the owner-operator's dream.
+	"long_hauler": {
+		"name": "Long Hauler", "sprite": "dual_striker", "role": "freighter",
+		"price": 95000, "maker": "charter", "space": [60, 16, 14],
+		"desc": "A hundred tons and a galley. The rig every trucker pins over the bunk.",
+		"hull": 900.0, "shields": 320.0, "shield_regen": 18.0, "regen_delay": 3.0,
+		"accel": 150.0, "side_thrust": 0.2, "reverse_thrust": 0.25, "max_speed": 250.0, "turn": 80.0, "radius": 34.0,
+		"energy": 240.0, "energy_regen": 44.0, "cargo": 100, "bunks": 6, "crew": 3,
+		"color": Color(0.62, 0.6, 0.52), "accent": Color(1.0, 0.75, 0.35),
+		"shape": [Vector2(34, -10), Vector2(34, 10), Vector2(24, 17), Vector2(-28, 17),
+			Vector2(-34, 12), Vector2(-34, -12), Vector2(-28, -17), Vector2(24, -17)],
+		"engines": [Vector2(-34, -8), Vector2(-34, 8)],
+		"mounts": [
+			{"pos": Vector2(10, -9), "weapon": "light_turret"},
+			{"pos": Vector2(-10, 9), "weapon": "light_turret"},
 		],
 	},
 	"wasp": {
@@ -268,6 +305,69 @@ var hulls := {
 		],
 	},
 }
+
+# --- Shipyard + outfitter (docs/design/shipyard-outfitter.md) -----------------
+# Interim set, enough for the opening. Every hull and outfit has a maker; each
+# yard lists the makers it stocks. A hull's "space" is [outfit, weapon, engine]
+# (weapon and engine space come out of outfit space too, as in Endless Sky).
+# Weapon outfits fill the hull's mounts of their kind (gun / turret).
+# Descriptions are DRAFT: the script doc wins.
+
+const CREW_WAGE := 120        ## per hand per week (Spacer 40 x3 for the 3-minute day)
+const RESALE := 0.75          ## sell value once you've undocked; full refund before
+const WAGE_LOAN_INTEREST := 0.25  ## wages you can't cover: the Charter fronts them, +25%, on the lien (Vishnu 2026-12-04)
+
+var outfits := {
+	# Common
+	"light_turret": {"name": "Light Turret", "maker": "common", "cat": "weapon", "space": 4, "price": 2400, "weapon": "light_turret",
+		"desc": "Tracers and flak fuzes. Chips anything that comes close."},
+	"flak_turret": {"name": "Flak Turret", "maker": "common", "cat": "weapon", "space": 6, "price": 4800, "weapon": "flak_turret",
+		"desc": "Slow, fat bursts. Fighters hate it."},
+	"pulse_cannon": {"name": "Pulse Cannon", "maker": "common", "cat": "weapon", "space": 4, "price": 3000, "weapon": "pulse_cannon",
+		"desc": "Forward gun. Long reach, hits hard. Gun mounts only."},
+	"ion_launcher": {"name": "Ion Launcher", "maker": "common", "cat": "weapon", "space": 4, "price": 3500, "weapon": "ion_cannon",
+		"desc": "Stalls a ship's engines for a few seconds."},
+	"torpedo_rack": {"name": "Torpedo Rack", "maker": "common", "cat": "weapon", "space": 5, "price": 4000, "weapon": "torpedo",
+		"desc": "Six torpedoes. Restocked free at any dock."},
+	"small_thruster": {"name": "Small Thruster", "maker": "common", "cat": "engine", "space": 4, "price": 2500, "thrust": 0.15,
+		"desc": "More push. Top speed stays where the hull puts it."},
+	"big_thruster": {"name": "Big Thruster", "maker": "common", "cat": "engine", "space": 7, "price": 6000, "thrust": 0.3,
+		"desc": "A lot more push. Same top speed."},
+	"shield_booster": {"name": "Shield Booster", "maker": "common", "cat": "defence", "space": 5, "price": 4500, "shields": 120.0,
+		"desc": "A second emitter. More blue before the hull takes it."},
+	"armour_plate": {"name": "Armour Plate", "maker": "common", "cat": "defence", "space": 5, "price": 3000, "hull": 150.0, "thrust": -0.05,
+		"desc": "Bolted plate. Tougher, a little heavier."},
+	"cargo_pod": {"name": "Cargo Pod", "maker": "common", "cat": "utility", "space": 6, "price": 3200, "cargo": 10,
+		"desc": "Ten more tons."},
+	"crew_quarters": {"name": "Crew Quarters", "maker": "common", "cat": "utility", "space": 6, "price": 2800, "bunks": 4,
+		"desc": "Four more bunks. Fares or hands."},
+	"scanner": {"name": "Scanner", "maker": "common", "cat": "utility", "space": 3, "price": 1800, "scanner": true,
+		"desc": "Read a ship's hold and crew from range."},
+	# Charter (the Bones)
+	"cargo_spine": {"name": "Cargo Spine", "maker": "charter", "cat": "utility", "space": 14, "price": 9000, "cargo": 25, "thrust": -0.08,
+		"desc": "Charter-pattern rack. Twenty-five tons, and you feel every one."},
+	"company_shield": {"name": "Company Shield", "maker": "charter", "cat": "defence", "space": 4, "price": 2600, "shields": 70.0,
+		"desc": "Cheap, light, Charter stamped. Better than nothing."},
+	# Belt (Saltgate)
+	"slag_plate": {"name": "Slag Plate", "maker": "belt", "cat": "defence", "space": 6, "price": 2800, "hull": 220.0, "thrust": -0.1,
+		"desc": "Poured at the smelter. Heavy as sin, cheap as dirt."},
+	"mining_laser": {"name": "Mining Laser", "maker": "belt", "cat": "weapon", "space": 5, "price": 3800, "weapon": "mining_laser",
+		"desc": "Cuts rock. Cuts hulls. Short reach."},
+	# Black market (Amber's)
+	"smugglers_hold": {"name": "Smuggler's Hold", "maker": "black", "cat": "utility", "space": 8, "price": 7500, "cargo": 6, "hidden": 6,
+		"desc": "Six tons behind a false bulkhead. Customs scans miss it."},
+	"scrap_autocannon": {"name": "Scrap Autocannon", "maker": "black", "cat": "weapon", "space": 4, "price": 2200, "weapon": "raider_gun",
+		"desc": "Pirate gun. Fast, sloppy, no serial number. Gun mounts only."},
+}
+
+## Order on the outfitter list.
+const OUTFIT_CATS := ["weapon", "engine", "defence", "utility"]
+
+## Hulls the shipyards sell, in list order.
+const YARD_HULLS := ["light_freighter", "long_hauler", "friend_corvette", "salvage_freighter", "friend_gunboat"]
+
+## Who makes it: the neon word colour and the label on the page.
+const MAKERS := {"common": ["", "COMMON"], "charter": ["charter", "CHARTER"], "belt": ["nomad", "BELT"], "black": ["tally", "BLACK MARKET"]}
 
 
 # --- The Hesper March: the Merchant demo sector ----------------------------
@@ -410,6 +510,7 @@ var stations := {
 		"desc": "Charter Company offices and the sector's busiest job board. Dispatch is on the third ring, past the coffee machine that only takes company scrip."},
 	"bones": {"art": "depot", "art_size": 260.0, "name": "Aurelia Yards", "nick": "the Bones", "system": "aurelia", "pos": Vector2(1250, 560),
 		"makes": ["parts"], "wants": ["alloy"],
+		"yard": {"ships": ["charter", "belt"], "outfits": ["common", "charter", "belt"]},
 		"desc": "Shipyard and outfitters. Half-built hulls hang in the docks like ribs."},
 	"drip": {"art": "rim", "art_size": 220.0, "name": "Aurelia Waterworks", "nick": "the Drip", "system": "aurelia", "pos": Vector2(-2050, 1250),
 		"makes": ["water"], "wants": ["rations"],
@@ -422,9 +523,11 @@ var stations := {
 		"desc": "Mining hub and the navy's patrol base in the belt. Everything is coated in grey dust."},
 	"saltgate": {"art": "rim", "art_size": 220.0, "name": "Sal Gatum Transit Depot", "nick": "Saltgate", "system": "marcellus", "pos": Vector2(-1500, 950),
 		"makes": ["alloy"], "wants": ["ore", "water", "rations", "medicine"],
+		"yard": {"ships": ["belt"], "outfits": ["belt"], "items": ["light_turret", "flak_turret", "armour_plate"]},
 		"desc": "Docks, a smelter and a bar. Ore in, alloy out."},
 	"ambers": {"art": "rim", "art_size": 200.0, "name": "Santa Ambrosia Station", "nick": "Amber's", "system": "marcellus", "pos": Vector2(3900, 2500),
 		"makes": ["electronics", "parts"], "wants": ["medicine", "luxuries"],
+		"yard": {"outfits": ["black"]},
 		"desc": "A dead mining station in the outer belt. The bar still wears the sign of Santa Ambrosia's Patisserie. The pastries are bad. Don't ask what's in the back."},
 	"gatehouse": {"art": "hub", "art_size": 260.0, "name": "Aquila Gatehouse", "nick": "the Gate", "system": "porta_aquila", "pos": Vector2(650, 350),
 		"makes": ["luxuries"], "wants": ["rations", "water", "medicine"],
@@ -584,6 +687,7 @@ var charlie := {
 	"paid_off": "...That's it. That's the last one. Paid in full. I'm stamping it myself. And your papers came through. Go see the gate, captain. Send me a postcard.",
 	"strike1": "Hey. So... your payment bounced. That's a [red]strike[/red] on your file. One more and Recovery sends a cutter, and I really don't want to be the one reading you that, hon.",
 	"strike2": "Captain, that's the second one. Recovery's put a cutter on your file. Officially, I can't help you. Unofficially, pay the overdue at the Counter and they'll let me call it off. I already printed the form. Don't ask why.",
+	"wages_loan": "Your hands got paid, captain. You didn't have it, so the [charter]Charter[/charter] fronted it. [red]%s[/red] on your lien, [shine]interest[/shine] included.",  # DRAFT
 	"called_off": "Okay. Overdue's in, cutter's turning around. Officially, you're in good standing. Unofficially, I owe the filing clerk a coffee. He takes four sugars, so.",
 	"cutter_inbound": "Captain? [shake]Recovery cutter just jumped into your system[/shake], boarding crew and everything. I'm not supposed to tell you that. Just... run. Be careful. I'm staying on this channel till you're clear.",
 	"repossessed": "They took the cargo, and the fee's on the lien. ...I'm so sorry, captain.",

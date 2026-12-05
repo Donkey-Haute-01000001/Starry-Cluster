@@ -9,6 +9,7 @@ extends Control
 
 const Neon = preload("res://scripts/neon.gd")
 const NeonNotice = preload("res://scripts/neon_notice.gd")
+const YardPage = preload("res://scripts/yard_page.gd")
 
 const WHITE := Color(0.9, 0.9, 0.94)
 const DIM := Color(0.47, 0.49, 0.56)
@@ -55,6 +56,7 @@ var _pops: Array = []          ## [text, colour, row y, age]: "+320 CR PROFIT" o
 var _log: Array = []
 var _comms_text: RichTextLabel
 var _notice: Control
+var _yard: RefCounted   ## SHIPS and FIT (yard_page.gd)
 
 
 func _ready() -> void:
@@ -77,6 +79,7 @@ func _ready() -> void:
 		if bits.size() == 2:
 			main.journal.open_to(bits[0], bits[1]))
 	add_child(_comms_text)
+	_yard = YardPage.new(self)
 	Career.changed.connect(_refresh)
 	Career.comms.connect(_on_comms)
 	resized.connect(_refresh)
@@ -93,6 +96,7 @@ func open(id: String) -> void:
 	_age = 0.0
 	_open_job = ""
 	_tab = "jobs" if _jobs_news() else "market"
+	_yard.fit_uid = -1
 	var seen: Dictionary = Career.flags.get("board_seen", {})
 	seen[id] = Career.week()
 	Career.flags["board_seen"] = seen
@@ -114,6 +118,16 @@ func _jobs_news() -> bool:
 	if Career.flags.get("starter_done", false) and int((Career.flags.get("board_seen", {}) as Dictionary).get(station_id, 0)) != Career.week():
 		return not Career.board(station_id).is_empty()
 	return false
+
+
+## The tabs this station has: SHIPS and FIT only where there's a yard.
+func _tabs() -> Array:
+	var out := [["jobs", "JOBS", UIStyle.CYAN], ["market", "MARKET", WHITE], ["loan", "LOAN", Neon.color("charter")]]
+	if YardPage.has_ships(station_id):
+		out.append(["ships", "SHIPS", WHITE])
+	if YardPage.has_fit(station_id):
+		out.append(["fit", "FIT", WHITE])
+	return out
 
 
 func _set_tab(t: String) -> void:
@@ -164,6 +178,9 @@ func _refresh() -> void:
 	if _tab != "jobs":
 		cards = []
 	var goods: Array = Data.goods_order if _tab == "market" else []
+	if _tab in ["ships", "fit"]:
+		cards = []
+		has_acts = false
 	var limit := size.y - 78.0 - (34.0 if has_acts else 0.0)
 	var fold := 0
 	for step in 12:
@@ -242,6 +259,12 @@ func _refresh() -> void:
 	for i in _items.size():
 		if _same(_items[i], keep):
 			_sel = i
+	if _tab in ["ships", "fit"]:
+		_items = _yard.items(x0, rx, _jobs_top() + 96.0)
+		_sel = 0
+		for i in _items.size():
+			if _same(_items[i], keep):
+				_sel = i
 	_place_comms()
 	queue_redraw()
 
@@ -250,6 +273,7 @@ func _same(a: Dictionary, b: Dictionary) -> bool:
 	if b.is_empty() or a["kind"] != b["kind"]:
 		return false
 	match a["kind"]:
+		"ship", "hull", "shop", "fitted": return _yard.same(a, b)
 		"job": return a["card"]["key"] == b["card"]["key"]
 		"good": return a["good"] == b["good"]
 	return a.get("text", "") == b.get("text", "")
@@ -425,16 +449,24 @@ func _unhandled_input(event: InputEvent) -> void:
 		KEY_DOWN, KEY_S:
 			_pick(posmod(_sel + 1, _items.size()))
 		KEY_LEFT, KEY_A:
-			_trade(-1, n)
+			if _tab == "fit":
+				_yard.cycle_ship(-1)
+				_refresh()
+			else:
+				_trade(-1, n)
 		KEY_RIGHT, KEY_D:
-			_trade(1, n)
+			if _tab == "fit":
+				_yard.cycle_ship(1)
+				_refresh()
+			else:
+				_trade(1, n)
 		KEY_ENTER, KEY_KP_ENTER:
 			if event.echo:
 				return
 			_act()
 		KEY_TAB:
-			var order := ["jobs", "market", "loan"]
-			_set_tab(order[(order.find(_tab) + (2 if event.shift_pressed else 1)) % 3])
+			var order: Array = _tabs().map(func(t): return t[0])
+			_set_tab(order[posmod(order.find(_tab) + (-1 if event.shift_pressed else 1), order.size())])
 		_:
 			return
 	get_viewport().set_input_as_handled()
@@ -517,6 +549,10 @@ func _act() -> void:
 	if _items.is_empty():
 		return
 	var it: Dictionary = _items[_sel]
+	if it["kind"] in ["ship", "hull", "shop", "fitted"]:
+		_yard.act(it)
+		_refresh()
+		return
 	if it["kind"] == "job":
 		# Open the card, or shut it.
 		var k: String = it["card"]["key"]
@@ -659,6 +695,8 @@ func _draw() -> void:
 	_draw_jobs(x0, rx)
 	_draw_market(x0, rx)
 	_draw_acts(x0)
+	if _tab in ["ships", "fit"]:
+		_yard.draw(x0, rx, _jobs_top() + 96.0, _items[_sel] if _sel < _items.size() else {})
 	_draw_comms()
 	if not is_instance_valid(_notice):
 		_draw_hints(x0)
@@ -844,7 +882,7 @@ func _draw_tabs(x0: float) -> void:
 	var x := x0 - 34.0
 	var y := _jobs_top() + 16.0
 	var base := _jobs_top() + 34.0   # the panel's top edge
-	for t in [["jobs", "JOBS", UIStyle.CYAN], ["market", "MARKET", WHITE], ["loan", "LOAN", Neon.color("charter")]]:
+	for t in _tabs():
 		var on: bool = _tab == t[0]
 		var w := _tracked_w(t[1], 24, 7.0)
 		var r := Rect2(x, base - 50, w + 48, 50)
@@ -1003,7 +1041,7 @@ func _draw_hints(x0: float) -> void:
 		_pop_x = hx - 10.0
 	else:
 		# Nothing to trade picked yet: say how.
-		var hint := {"market": "CLICK A GOOD TO BUY OR SELL", "jobs": "CLICK A JOB TO OPEN IT"}.get(_tab, "") as String
+		var hint := {"market": "CLICK A GOOD TO BUY OR SELL", "jobs": "CLICK A JOB TO OPEN IT", "fit": "< > SHIP" if _yard.fit_ships().size() > 1 else ""}.get(_tab, "") as String
 		if hint != "":
 			_t(Vector2(hx, hy), hint, HINT, Color(DIM, a))
 	# The keys, pinned right.
