@@ -11,6 +11,7 @@ const BodyScript := preload("res://scripts/body.gd")
 const StationUIScript := preload("res://scripts/station_ui.gd")
 const StoryScript := preload("res://scripts/story.gd")
 const Checks := preload("res://scripts/checks.gd")
+const Fleet := preload("res://scripts/fleet.gd")
 
 const JUMP_CHARGE := 3.0
 
@@ -158,7 +159,7 @@ func _ready() -> void:
 		edge = Edge.new(self)
 		world.add_child(edge)
 		debt = preload("res://scripts/debt.gd").new(self)
-		player = spawn_ship("light_freighter", 0, Vector2.ZERO)
+		player = spawn_ship(Fleet.def_id(Career.flag_ship()) if not Career.fleet.is_empty() else "light_freighter", 0, Vector2.ZERO)
 		player.is_player = true
 		player.capturable = true
 		capture = preload("res://scripts/capture.gd").new()
@@ -171,6 +172,7 @@ func _ready() -> void:
 		for id in Career.crew:
 			if Career.crew_with_you(id):
 				spawn_captain(id)
+		sync_fleet()
 		# The opening: you start docked at the Counter, where Charlie is waiting.
 		# A continued run starts docked wherever you last saved.
 		var at := "counter"
@@ -413,6 +415,8 @@ func undock() -> void:
 	if docked_at == "":
 		return
 	docked_at = ""
+	Career.on_undock()
+	sync_fleet(true)
 	Sfx.play("undock", -3.0)
 	station_ui.visible = false
 	get_tree().paused = false
@@ -557,6 +561,42 @@ func spawn_captain(id: String) -> void:
 	s.captain_id = id
 	s.display_name = "%s (%s)" % [c["name"], c["ship"]]
 	s.ace = c.get("ace", false)
+
+
+## Your own ships (shipyard-outfitter.md): the flagship flies its fit; every
+## other ship with you flies as an escort, crew aboard. Parked ships stay home.
+func sync_fleet(refit := false) -> void:
+	if Career.fleet.is_empty() or not is_instance_valid(player):
+		return
+	var flag: Dictionary = Career.flag_ship()
+	var fid := Fleet.def_id(flag)
+	if refit or player.hull_id != fid:
+		var pos := player.global_position
+		var rot := player.rotation
+		player.setup(fid, 0, self)
+		player.global_position = pos
+		player.rotation = rot
+	var want := {}
+	for sh in Career.ships_with_you():
+		if sh != flag:
+			want[int(sh["uid"])] = sh
+	for e in escorts.duplicate():
+		if is_instance_valid(e) and e.has_meta("fleet_uid"):
+			var u := int(e.get_meta("fleet_uid"))
+			if not want.has(u) or refit:
+				escorts.erase(e)
+				e.remove_from_group("ships")
+				e.queue_free()
+			else:
+				want.erase(u)
+	var k := 0
+	for u in want:
+		var sh: Dictionary = want[u]
+		var s := add_escort(Fleet.def_id(sh), Vector2(-160 - 60 * k, 110 * (1 if k % 2 == 0 else -1)).rotated(player.rotation))
+		s.set_meta("fleet_uid", u)
+		s.display_name = str(sh["name"])
+		k += 1
+	_reassign_slots()
 
 
 func _captain_leaves(id: String) -> void:
@@ -1182,6 +1222,31 @@ func _shot(name: String) -> void:
 ## The job board (docs/design/job-board.md): every station posts 3-5 runs, cargo
 ## follows makes -> wants, pay grows with jumps, the board holds all week, and
 ## taking, delivering and dropping each do what the card says.
+## The yard (docs/design/shipyard-outfitter.md): stock fits fit, the rig can't
+## be sold on the lien, a buy refunds in full till you undock, then 75%.
+func _yard_checks() -> void:
+	var ok := true
+	for h in Data.YARD_HULLS:
+		ok = ok and Fleet.fits(h, Fleet.stock_fit(h))
+	Checks.check(ok, "yard: every hull's stock fit fits its own space")
+	Checks.check(Career.can_sell_ship(Career.fleet[0]) != "", "yard: the liened rig can't be sold")
+	var c0 := Career.credits
+	Career.credits = 200000
+	var c1 := Career.credits
+	var n := Career.fleet.size()
+	Career.buy_ship("bones", "friend_gunboat")
+	var uid := int(Career.fleet[-1]["uid"])
+	Career.sell_ship(uid)
+	Checks.check(Career.credits == c1 and Career.fleet.size() == n, "yard: buy then sell before undocking refunds in full")
+	Career.install(int(Career.fleet[0]["uid"]), "scanner", "bones")
+	Career.on_undock()
+	Career.uninstall(int(Career.fleet[0]["uid"]), "scanner")
+	Checks.check(Career.credits == c1 - Data.outfits["scanner"]["price"] + int(Data.outfits["scanner"]["price"] * Data.RESALE), "yard: after undocking an outfit sells for 75%")
+	var why := Fleet.why_not("light_freighter", Fleet.stock_fit("light_freighter"), "pulse_cannon")
+	Checks.check(why != "", "yard: the freighter takes no forward guns")
+	Career.credits = c0
+
+
 func _board_checks() -> void:
 	var ok_count := true
 	var ok_rule := true
@@ -1735,6 +1800,52 @@ func _run_merchant_test() -> void:
 					_go(what.substr(5))
 					station_ui._set_tab("loan")
 					await _wait(2.0)
+				elif what.begins_with("ships_") or what.begins_with("fit_") or what.begins_with("fleet_"):
+					# Yard looks (shipyard-outfitter.md). ships_<st>: a hull for sale picked.
+					# fit_<st>: an outfit picked on the rig. fleet_<st>: three ships, one
+					# parked, a long name, the FIT page near full.
+					Career.flags["starter_done"] = true
+					Career.flags["met_charlie"] = true
+					var ysid := what.substr(what.find("_") + 1)
+					Career.credits = 140000
+					if what.begins_with("fleet_"):
+						Career.pilot["rig"] = "The Long Patience of Saint Ambrosia"
+						Career.fleet[0]["name"] = Career.pilot["rig"]
+						Career.buy_ship("bones", "salvage_freighter")
+						Career.buy_ship("bones", "friend_gunboat")
+						Career.park_ship(int(Career.fleet[2]["uid"]), ysid)
+						for o in ["cargo_pod", "small_thruster", "armour_plate", "scanner"]:
+							Career.install(int(Career.fleet[0]["uid"]), o, "bones")
+						Career.on_undock()
+					_go(ysid)
+					await _wait(0.4)
+					station_ui._set_tab("fit" if what.begins_with("fit_") else "ships")
+					await _wait(0.1)
+					var want := {"ships_": "long_hauler", "fit_": "flak_turret", "fleet_": ""}
+					for i in station_ui._items.size():
+						var it: Dictionary = station_ui._items[i]
+						if (it["kind"] == "hull" and it["hull"] == want["ships_"] and what.begins_with("ships_")) \
+								or (it["kind"] == "shop" and it["outfit"] in ["flak_turret", "slag_plate", "smugglers_hold"] and what.begins_with("fit_")) \
+								or (it["kind"] == "ship" and i == 1 and what.begins_with("fleet_")):
+							station_ui._sel = i
+							break
+					await _wait(0.8)
+					_shot("look_" + what)
+					if what.begins_with("fleet_"):
+						station_ui._set_tab("fit")
+						for i in station_ui._items.size():
+							if station_ui._items[i]["kind"] == "shop" and station_ui._items[i]["outfit"] == "cargo_spine":
+								station_ui._sel = i
+						await _wait(0.8)
+						_shot("look_" + what + "_fit")
+						# Fly the salvage freighter; the rig follows as an escort.
+						Career.set_flagship(int(Career.fleet[1]["uid"]), ysid)
+						undock()
+						await _wait(2.5)
+						print("[yard] flying %s %s at %s, escorts %s" % [player.hull_id, player.def.get("sprite"), player.global_position, escorts.map(func(e): return [e.display_name, e.def.get("sprite"), e.global_position])])
+						Checks.check(player.def["name"] == "Salvage Freighter" and escorts.any(func(e): return e.has_meta("fleet_uid")), "yard: flagship swap flies, the old rig escorts")
+						_shot("look_" + what + "_flight")
+					continue
 				elif what.begins_with("market_"):
 					Career.flags["starter_done"] = true
 					Career.flags["met_charlie"] = true
@@ -1849,6 +1960,7 @@ func _run_merchant_test() -> void:
 	await _wait(0.3)
 	_shot("m_greenhouse")
 	_board_checks()
+	_yard_checks()
 	Career.day = 6.999
 	await _wait(1.0)
 	print("[merchant] after week 1: credits=%d loan=%d" % [Career.credits, Career.loan_balance])

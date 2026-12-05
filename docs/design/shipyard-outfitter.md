@@ -64,7 +64,16 @@ We lack: all of the above. Also missing, flagged: **ship storage** (park a ship 
 6. ~~Quick fitting~~ **Picked: no presets, no auto-fit** (Vishnu 2026-12-04: "you have to manually fit ships if you want to change how theyre currently outfitted... beyond default. which is strongly incentivized"). Every hull is sold with a stock fit that flies fine; anything past that is by hand. Stock fits are plain on purpose, so fitting pays.
 7. ~~Sell value~~ **Picked: full refund until you undock, then 75%** of what you paid (2026-12-04). Ships and outfits alike.
 
-All questions answered. Next: mock on a side branch, then Vishnu signs.
+All questions answered. Mock built on the side branch (2026-12-05), waiting on Vishnu's sign.
+
+## As mocked
+
+- Data: `Data.outfits` (18, maker + cat + space + price), hull `price` / `maker` / `space` [outfit, weapon, engine], `CREW_WAGE` 120/hand/wk, `RESALE` 0.75; stations list `yard` makers (+ `items`). New hull: Long Hauler.
+- Logic: `scripts/fleet.gd` (space, mounts, why it won't fit, built def per ship as `own_<uid>`); `Career.fleet` / `flagship` save with the career; buy, sell, fly this, park, take along, install, remove; full refund till undock.
+- Page: `scripts/yard_page.gd`, SHIPS + FIT tabs only where a yard is. List left, picked thing right: current > new in green/red, space bars with the pick's cost in gold (red if over), the reason it won't fit on the verb.
+- Flight: undock refits the flagship; ships with you fly as escorts; parked ships stay.
+- Not yet: rename a ship (baseline), unpaid crew wages (now: taken from credits, floor 0).
+- Look shots: `--merchant-test --look=ships_<st>,fit_<st>,fleet_<st>`.
 
 ## Later (not this build)
 
