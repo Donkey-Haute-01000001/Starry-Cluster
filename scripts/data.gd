@@ -315,6 +315,7 @@ var hulls := {
 
 const CREW_WAGE := 120        ## per hand per week (Spacer 40 x3 for the 3-minute day)
 const RESALE := 0.75          ## sell value once you've undocked; full refund before
+const WAGE_LOAN_INTEREST := 0.25  ## wages you can't cover: the Charter fronts them, +25%, on the lien (Vishnu 2026-12-04)
 
 var outfits := {
 	# Common
@@ -686,6 +687,7 @@ var charlie := {
 	"paid_off": "...That's it. That's the last one. Paid in full. I'm stamping it myself. And your papers came through. Go see the gate, captain. Send me a postcard.",
 	"strike1": "Hey. So... your payment bounced. That's a [red]strike[/red] on your file. One more and Recovery sends a cutter, and I really don't want to be the one reading you that, hon.",
 	"strike2": "Captain, that's the second one. Recovery's put a cutter on your file. Officially, I can't help you. Unofficially, pay the overdue at the Counter and they'll let me call it off. I already printed the form. Don't ask why.",
+	"wages_loan": "Your hands got paid, captain. You didn't have it, so the [charter]Charter[/charter] fronted it. [red]%s[/red] on your lien, [shine]interest[/shine] included.",  # DRAFT
 	"called_off": "Okay. Overdue's in, cutter's turning around. Officially, you're in good standing. Unofficially, I owe the filing clerk a coffee. He takes four sugars, so.",
 	"cutter_inbound": "Captain? [shake]Recovery cutter just jumped into your system[/shake], boarding crew and everything. I'm not supposed to tell you that. Just... run. Be careful. I'm staying on this channel till you're clear.",
 	"repossessed": "They took the cargo, and the fee's on the lien. ...I'm so sorry, captain.",

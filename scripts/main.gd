@@ -1244,6 +1244,14 @@ func _yard_checks() -> void:
 	Checks.check(Career.credits == c1 - Data.outfits["scanner"]["price"] + int(Data.outfits["scanner"]["price"] * Data.RESALE), "yard: after undocking an outfit sells for 75%")
 	var why := Fleet.why_not("light_freighter", Fleet.stock_fit("light_freighter"), "pulse_cannon")
 	Checks.check(why != "", "yard: the freighter takes no forward guns")
+	# Wages you can't cover go on the lien at +25%.
+	Career.buy_ship("bones", "friend_gunboat")
+	var loan0 := Career.loan_balance
+	Career.credits = 0
+	Career._pay_wages()
+	Checks.check(Career.loan_balance == loan0 + int(Data.CREW_WAGE * (1.0 + Data.WAGE_LOAN_INTEREST)), "yard: unpaid wages become a Charter loan at +25%")
+	Career.loan_balance = loan0
+	Career.sell_ship(int(Career.fleet[-1]["uid"]))
 	Career.credits = c0
 
 

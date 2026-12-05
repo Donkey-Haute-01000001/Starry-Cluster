@@ -95,8 +95,9 @@ func week() -> int:
 
 
 func _weekly_payment() -> void:
+	var had_loan := loan_balance > 0
 	_pay_wages()
-	if loan_balance <= 0:
+	if loan_balance <= 0 or not had_loan:   # a fresh wage loan isn't due till next week
 		return
 	var due := mini(Data.LOAN_WEEKLY, loan_balance)
 	var owed := mini(due + arrears, loan_balance)
@@ -254,6 +255,10 @@ func pay_extra(amount: int) -> void:
 
 func _paid_off() -> void:
 	loan_balance = 0
+	for sh in fleet:
+		sh["liened"] = false   # the rig is yours; a later wage loan doesn't take it back
+	if flags.get("paid_off", false):
+		return   # a wage loan cleared: no second ceremony
 	flags["paid_off"] = true
 	flags["papers"] = true
 	say("Charlie", Data.charlie["paid_off"])
@@ -263,9 +268,16 @@ func _paid_off() -> void:
 ## Bar captains are on weekly contracts. No pay, and they walk.
 func _pay_wages() -> void:
 	# Hands on your own ships (ES style): every ship with you, less you.
+	# Can't cover it: the Charter fronts the rest at a steep rate, on the lien
+	# (Vishnu 2026-12-04, "you automatically take a loan at a high interest rate").
 	var w := fleet_wages()
 	if w > 0:
+		var short := maxi(0, w - credits)
 		credits = maxi(0, credits - w)
+		if short > 0:
+			var add := int(short * (1.0 + Data.WAGE_LOAN_INTEREST))
+			loan_balance += add
+			say("Charlie", Data.charlie["wages_loan"] % _fmt(add), true)
 	for id in crew.keys():
 		var c: Dictionary = Data.captains[id]
 		if credits >= c["wage"]:
