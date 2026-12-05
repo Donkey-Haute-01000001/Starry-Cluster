@@ -79,4 +79,7 @@ All questions answered. Mock signed 2026-12-05.
 
 ## Later (not this build)
 
+- **Big fleets** (Vishnu 2026-12-05: "fleet sizes are gonna balloon so there should be simple and intuitive ways to outfit your ships while you're docked"). Ideas to put on cards: copy one hand-made fit to every ship of that hull (keeps hand fitting, ES multi-select), fit from storage across the fleet, a fleet list on the FIT tab.
+- **Headquarters / base** (Vishnu 2026-12-05, "eventually"): your own storage, yard and crew home. Ties to State of Decay base building and outposts (parked).
+
 Armory, barracks, luxury bunk room (with Crew v1 and fares); paid repair; repaint (parked low-prio).
